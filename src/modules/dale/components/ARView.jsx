@@ -7,6 +7,12 @@ export default function ARView({ goals, allDone, onClose }) {
   const [error, setError] = useState("");
   const [info, setInfo] = useState(null);
   const [dbg, setDbg] = useState(null);
+  const done = goals.filter((g) => g.completed).length;
+  const pending = goals.length - done;
+  const hint = !goals.length ? "Estos son los trofeos que puedes ganar ✨"
+    : !done ? "Cumple un propósito y tu trofeo aparecerá aquí ✨"
+    : allDone ? "¡Lo lograste todo! Toca un trofeo 🎉"
+    : `Toca un trofeo · te faltan ${pending} propósito${pending === 1 ? "" : "s"} para el Devuberto`;
   const debug = typeof location !== "undefined" && /debug/.test(location.hash + location.search);
 
   useEffect(() => {
@@ -51,7 +57,7 @@ puntos detectados (último): ${dbg?.points ?? 0}
 emparejados: ${dbg?.matched ?? 0}
 err: ${dbg?.error || "-"}`}</pre>
       )}
-      {state === "found" && !info && <div className="dale-ar-hint">Toca un trofeo para ver su historia ✨</div>}
+      {state === "found" && !info && <div className="dale-ar-hint">{hint}</div>}
     </div>
   );
 }

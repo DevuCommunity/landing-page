@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { getThumbs, loadTrophy, makeEnvironment } from "../lib/models.js";
+import { animateTrophy, getThumbs, loadTrophy, makeEnvironment } from "../lib/models.js";
 
 // ---------- miniaturas de trofeos (un solo contexto WebGL) ----------
 export function useThumbs() {
@@ -55,7 +55,7 @@ export function Trophy3D({ id, height = 280, autoRotate = true, className = "" }
     resize();
     const ro = new ResizeObserver(resize); ro.observe(el);
     renderer.setAnimationLoop((t) => {
-      if (model) model.position.y = Math.sin(t / 700) * 0.025;
+      if (model) { model.position.y = Math.sin(t / 700) * 0.025; animateTrophy(model, t / 1000); }
       controls.update(); renderer.render(scene, camera);
     });
     return () => {

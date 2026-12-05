@@ -47,6 +47,9 @@ const M = {
   red: mat('red', '#E8334A'), brown: mat('brown', '#8A5A3C'), soil: mat('soil', '#5B3A29'),
   rope: mat('rope', '#D9A066'), navy: mat('navy', '#14305E'), lav: mat('lav', '#D9C4E6'),
   glass: mat('glass', '#7FD6FF', { rough: 0.25 }),
+  flameOut: mat('flameOut', '#ff8a1f', { rough: 0.6, emissive: '#ff8a1f', ei: 1.1 }),
+  flameMid: mat('flameMid', '#ffc400', { rough: 0.6, emissive: '#ffc400', ei: 1.2 }),
+  flameCore: mat('flameCore', '#fff6c2', { rough: 0.6, emissive: '#fff6c2', ei: 1.3 }),
 };
 
 // ---------------------------------------------------------------- helpers
@@ -93,38 +96,51 @@ function leafGeo(len, w, depth = 0.025) {
 }
 
 // ------------------------------------------------------- fusionar y normalizar
+// Los Group con userData.keep (p.ej. wingL, wingR, flame) sobreviven al export como nodos
+// propios con su pivote en la posición del Group; sus mallas se fusionan solo dentro del nodo.
 function bake(id, root) {
   root.updateMatrixWorld(true);
-  const buckets = new Map();
+  const owners = new Map(); // owner (null = raíz) -> Map(material -> geometrías)
+  const bb = new THREE.Box3();
   root.traverse((o) => {
     if (!o.isMesh) return;
+    let owner = null;
+    for (let a = o.parent; a; a = a.parent) if (a.userData.keep) { owner = a; break; }
     let g = o.geometry.clone();
     g.applyMatrix4(o.matrixWorld);
     g.deleteAttribute('uv');
     if (g.index) g = g.toNonIndexed();
-    if (!buckets.has(o.material)) buckets.set(o.material, []);
-    buckets.get(o.material).push(g);
-  });
-  const merged = [];
-  const bb = new THREE.Box3();
-  for (const [m, list] of buckets) {
-    const g = mergeGeometries(list, false);
     bb.union(new THREE.Box3().setFromBufferAttribute(g.attributes.position));
-    merged.push([m, g]);
-  }
+    if (!owners.has(owner)) owners.set(owner, new Map());
+    const bm = owners.get(owner);
+    if (!bm.has(o.material)) bm.set(o.material, []);
+    bm.get(o.material).push(g);
+  });
   const size = bb.getSize(new THREE.Vector3());
   const k = 1 / Math.max(size.x, size.y, size.z);
-  const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+  const cx = root.userData.cx ?? (bb.min.x + bb.max.x) / 2, cz = root.userData.cz ?? (bb.min.z + bb.max.z) / 2;
   const out = new THREE.Group();
   out.name = id;
-  for (const [m, g0] of merged) {
-    g0.translate(-cx, -bb.min.y, -cz);
-    g0.scale(k, k, k);
-    const g = mergeVertices(g0, 1e-4);
-    g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, m);
-    mesh.name = `${id}_${m.name}`;
-    out.add(mesh);
+  for (const [owner, bm] of owners) {
+    let target = out, pivot = new THREE.Vector3(cx, bb.min.y, cz);
+    if (owner) {
+      const P = owner.getWorldPosition(new THREE.Vector3());
+      target = new THREE.Group();
+      target.name = owner.name;
+      target.position.set((P.x - cx) * k, (P.y - bb.min.y) * k, (P.z - cz) * k);
+      out.add(target);
+      pivot = P;
+    }
+    for (const [m, list] of bm) {
+      const g0 = mergeGeometries(list, false);
+      g0.translate(-pivot.x, -pivot.y, -pivot.z);
+      g0.scale(k, k, k);
+      const g = mergeVertices(g0, 1e-4);
+      g.computeBoundingSphere();
+      const mesh = new THREE.Mesh(g, m);
+      mesh.name = `${id}_${owner ? owner.name + '_' : ''}${m.name}`;
+      target.add(mesh);
+    }
   }
   return out;
 }
@@ -236,46 +252,59 @@ models.estrella = (g) => {
 
 // ---------------------------------------------------------------- COLIBRÍ
 models.colibri = (g) => {
-  const bird = grp(g, { r: [0, -0.45, 0] });
-  const B = grp(bird, { p: [0, 0.55, 0], r: [0, 0, 0.5] });
+  // El colibrí flota (sin rama ni patas) mirando a +Z; alas abiertas a los lados (±X). Flap = rotación en Z del pivote:
+  // wingR.rotation.z = +A sin t, wingL.rotation.z = -A sin t  ->  las puntas suben y bajan a la vez.
+  const B = grp(g, { p: [0, 0.46, 0] });
+  B.rotation.order = 'YXZ';
+  B.rotation.set(-0.6, 0.22, 0);
+  g.userData.cx = 0; // centrar en X por el cuerpo (alas simétricas respecto a X=0)
   // cuerpo
-  ell(B, M.teal, [0, 0, 0], [0.32, 0.18, 0.18], 18);
-  ell(B, M.mint, [0.04, -0.07, 0], [0.26, 0.13, 0.17], 16);
-  // cabeza
-  ell(B, M.green, [0.32, 0.07, 0], [0.16, 0.16, 0.16], 16);
-  ell(B, M.pink, [0.4, -0.02, 0], [0.1, 0.09, 0.12], 12);
-  // pico largo
-  const bd = new THREE.Vector3(Math.cos(-0.18), Math.sin(-0.18), 0);
-  const beak = add(B, new THREE.ConeGeometry(0.026, 0.42, 8), M.dark, { p: [0.45, 0.06, 0] });
+  ell(B, M.teal, [0, 0, 0], [0.19, 0.19, 0.33], 18);
+  ell(B, M.mint, [0, -0.07, 0.04], [0.16, 0.13, 0.27], 16);
+  // cabeza redondeada y limpia
+  ell(B, M.green, [0, 0.07, 0.33], [0.17, 0.17, 0.17], 18);
+  ell(B, M.teal, [0, 0.13, 0.30], [0.14, 0.1, 0.14], 14);
+  // pico largo y fino
+  const bd = new THREE.Vector3(0, Math.sin(-0.5), Math.cos(-0.5));
+  const beak = add(B, new THREE.ConeGeometry(0.024, 0.46, 8), M.dark, { p: [0, 0.06, 0.46] });
   beak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), bd);
-  beak.position.add(bd.clone().multiplyScalar(0.19));
-  // ojos
-  for (const sz of [-1, 1]) {
-    ell(B, M.dark, [0.37, 0.13, sz * 0.115], [0.04, 0.04, 0.03], 10);
-    ell(B, M.white, [0.385, 0.145, sz * 0.14], [0.013, 0.013, 0.01], 6);
+  beak.position.add(bd.clone().multiplyScalar(0.21));
+  // ojitos
+  for (const sx of [-1, 1]) {
+    ell(B, M.dark, [sx * 0.11, 0.1, 0.39], [0.032, 0.036, 0.03], 10);
+    ell(B, M.white, [sx * 0.125, 0.115, 0.415], [0.011, 0.011, 0.009], 6);
   }
-  // cola (3 plumas)
-  const tailCols = [M.dteal, M.purple, M.green];
-  [-0.3, 0, 0.3].forEach((a, i) => {
-    add(B, leafGeo(0.36, 0.1, 0.02), tailCols[i], { p: [-0.26, -0.02, (i - 1) * 0.02], r: [0, 0, Math.PI + a] });
+  // cola (abanico de 3 plumas, planas)
+  const tailCols = [M.dteal, M.pink, M.green];
+  [-0.32, 0, 0.32].forEach((a, i) => {
+    const gg = leafGeo(0.34, 0.1, 0.02);
+    gg.rotateX(Math.PI / 2);
+    add(B, gg, tailCols[i], { p: [0, -0.03 + (i - 1) * 0.012, -0.28], r: [0, Math.PI / 2 + a, 0] });
   });
-  // alas
-  for (const sz of [-1, 1]) {
-    const w = grp(B, { p: [-0.02, 0.1, sz * 0.15], r: [sz * 0.45, 0, Math.PI / 2 + 0.75] });
-    add(w, leafGeo(0.52, 0.15, 0.03), M.dteal, { p: [0, 0, 0] });
-    add(w, leafGeo(0.4, 0.09, 0.03), M.green, { p: [0.02, 0, sz * 0.02] });
+  g.updateMatrixWorld(true);
+  // alas: Group pivote en el hombro (wingL: x<0, wingR: x>0). Hoja ancha en el plano XY (se ve de frente),
+  // abierta hacia los lados en V suave y ligeramente hacia atrás. Rotación 0 = reposo.
+  const wingGeo = (len, wd, depth) => {
+    const wg = new THREE.ExtrudeGeometry(leafShape(len, wd, 0.6), {
+      depth, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 1, curveSegments: 8,
+    });
+    wg.translate(0, 0, -depth / 2);
+    return wg;
+  };
+  const c0 = B.getWorldPosition(new THREE.Vector3());
+  for (const side of [-1, 1]) {
+    const sh = new THREE.Vector3(c0.x + side * 0.12, c0.y + 0.1, c0.z - 0.02);
+    const w = grp(g, { p: [sh.x, sh.y, sh.z] });
+    w.name = side > 0 ? 'wingR' : 'wingL';
+    w.userData.keep = true;
+    const holder = grp(w, { r: [0, side > 0 ? 0.25 : Math.PI - 0.25, 0] });
+    const layer = (x0, len, wd, depth, m, dz) =>
+      add(holder, wingGeo(len, wd, depth), m, { p: [x0, 0, dz * side], r: [0, 0, 0.42] });
+    layer(0, 0.55, 0.3, 0.03, M.dteal, 0);
+    layer(0.04, 0.45, 0.22, 0.03, M.teal, 0.032);
+    layer(0.1, 0.36, 0.15, 0.03, M.green, 0.064);
+    layer(0.3, 0.24, 0.1, 0.03, M.mint, 0.096);
   }
-  // rama de apoyo (paralela al cuerpo)
-  add(bird, new THREE.CylinderGeometry(0.045, 0.05, 1.0, 8), M.brown, { p: [0.08, 0.06, 0], r: [0, 0, Math.PI / 2] });
-  add(bird, new THREE.CylinderGeometry(0.03, 0.04, 0.2, 8), M.brown, { p: [0.62, 0.12, 0], r: [0, 0, -0.9] });
-  // patitas
-  for (const sz of [-1, 1]) {
-    limb(bird, [0.07, 0.38, sz * 0.07], [0.07, 0.1, sz * 0.07], 0.024, M.dark, 6);
-    ell(bird, M.dark, [0.09, 0.105, sz * 0.07], [0.05, 0.025, 0.03], 8);
-  }
-  // hojitas
-  add(bird, leafGeo(0.24, 0.1, 0.02), M.green, { p: [-0.38, 0.08, 0], r: [Math.PI / 2 - 0.4, 0, Math.PI - 0.5] });
-  add(bird, leafGeo(0.24, 0.1, 0.02), M.dgreen, { p: [0.62, 0.2, 0.0], r: [Math.PI / 2 + 0.3, 0.5, 0.5] });
 };
 
 // --------------------------------------------------------------- CANGREJO
@@ -365,6 +394,7 @@ models.laptop = (g) => {
 
 // ---------------------------------------------------------------- COHETE
 models.cohete = (g) => {
+  g.userData.cx = 0; g.userData.cz = 0; // centrar sobre el eje del cohete (3 aletas son asimétricas en bbox)
   const body = [[0.001, 0.1], [0.11, 0.105], [0.19, 0.15], [0.22, 0.24], [0.225, 0.4], [0.225, 0.7], [0.2, 0.8]];
   add(g, new THREE.LatheGeometry(body.map(([x, y]) => new THREE.Vector2(x, y)), 20), M.white);
   const nose = [[0.2, 0.8], [0.185, 0.9], [0.14, 1.0], [0.07, 1.09], [0.001, 1.15]];
@@ -380,10 +410,20 @@ models.cohete = (g) => {
   ell(g, M.white, [-0.035, 0.535, 0.236], [0.022, 0.022, 0.01], 8);
   // aletas
   const fs = new THREE.Shape();
-  fs.moveTo(0.15, 0.6); fs.lineTo(0.48, 0.2); fs.lineTo(0.48, 0.0); fs.lineTo(0.17, 0.0); fs.closePath();
-  const fg = new THREE.ExtrudeGeometry(fs, { depth: 0.05, bevelEnabled: false });
-  fg.translate(0, 0, -0.025);
-  for (let i = 0; i < 4; i++) add(g, fg, M.pink, { r: [0, Math.PI / 4 + (i * Math.PI) / 2, 0] });
+  fs.moveTo(0.17, 0.64); fs.lineTo(0.54, 0.22); fs.lineTo(0.54, 0.0); fs.lineTo(0.17, 0.1); fs.closePath();
+  const fg = new THREE.ExtrudeGeometry(fs, { depth: 0.055, bevelEnabled: false });
+  fg.translate(0, 0, -0.0275);
+  // 3 aletas a 120º: una hacia atrás (-Z), dos hacia el frente en diagonal (ninguna de canto hacia +Z)
+  for (let i = 0; i < 3; i++) add(g, fg, M.pink, { r: [0, Math.PI / 2 + (i * 2 * Math.PI) / 3, 0] });
+  // flama: Group "flame" con origen en la salida de la tobera (y = 0.025); conos anidados hacia abajo
+  const fl = grp(g, { p: [0, 0.025, 0] });
+  fl.name = 'flame';
+  fl.userData.keep = true;
+  const drop = [[0.001, 0.03], [0.07, 0.02], [0.125, -0.04], [0.16, -0.14], [0.15, -0.25], [0.11, -0.36], [0.055, -0.46], [0.001, -0.57]];
+  [[1, 1, M.flameOut], [0.7, 0.74, M.flameMid], [0.4, 0.46, M.flameCore]].forEach(([rs, hs, m]) => {
+    const cg = new THREE.LatheGeometry(drop.map(([x, y]) => new THREE.Vector2(x * rs, y * hs)), 16);
+    add(fl, cg, m);
+  });
 };
 
 // ----------------------------------------------------------------- DULCE

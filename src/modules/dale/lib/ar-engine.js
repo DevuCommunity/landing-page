@@ -1,8 +1,8 @@
 // Motor de realidad aumentada en el navegador: sin instalar nada.
 // Usa el Controller de MindAR (tracking de imagen) + three.js. El target es el calendario 2027 de Devu.
 import * as THREE from "three";
-import { loadTrophy, makeEnvironment } from "./models.js";
-import { TROPHIES, SURPRISE_TROPHY } from "./config.js";
+import { animateTrophy, loadTrophy, makeEnvironment } from "./models.js";
+import { TROPHIES } from "./config.js";
 
 export const TARGET_MIND = "/assets/ar/calendario-2027.mind";
 const MINDAR_URL = "/assets/ar/vendor/mindar-image.prod.js"; // MindAR 1.2.5 (MIT), vendorizado para no depender del paquete nativo `canvas`
@@ -18,7 +18,34 @@ const monthCenter = (m) => {
 // import() nativo del navegador: el archivo vive en /public y no debe pasar por el bundler
 const nativeImport = new Function("u", "return import(u)");
 
-const CANDIES = ["amarillo", "azul", "morado", "rojo", "verde"];
+// ---- dónde va cada trofeo: sobre el mes en que se cumplió (máx. 3 por mes; el resto pasa al mes siguiente) ----
+const CAL_YEAR = 2027, PER_MONTH = 3;
+const SIZE_BY_COUNT = { 1: 0.17, 2: 0.125, 3: 0.1, 4: 0.08, 5: 0.07 };
+const monthOf = (ms) => {
+  const d = new Date(ms || Date.now());
+  const y = d.getFullYear();
+  return y < CAL_YEAR ? 0 : y > CAL_YEAR ? 11 : d.getMonth(); // antes de 2027 → enero; después → diciembre
+};
+/** completed: [{... completedAt}] → [{ goal, month, size, pos }] */
+export function layoutByMonth(completed) {
+  const counts = Array(12).fill(0);
+  const placed = [...completed].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0)).map((goal) => {
+    let m = monthOf(goal.completedAt);
+    while (counts[m] >= PER_MONTH && m < 11) m++; // se desborda al mes siguiente
+    counts[m]++;
+    return { goal, month: m };
+  });
+  const seen = Array(12).fill(0);
+  return placed.map((p) => {
+    const n = Math.min(counts[p.month], 5), i = seen[p.month]++;
+    const size = SIZE_BY_COUNT[n], spacing = size * 1.1;
+    const c = monthCenter(p.month);
+    return { ...p, size, pos: new THREE.Vector3(c.x + (i - (counts[p.month] - 1) / 2) * spacing, c.y - 0.03, c.z) };
+  });
+}
+// estos no giran: solo flotan suavemente arriba y abajo, de frente al espectador
+const NO_SPIN = new Set(["cangrejo", "colibri", "flor"]);
+const fmtDate = (ms) => new Date(ms).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
 
 /**
  * @param {object} o
@@ -88,7 +115,8 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
     holder.position.copy(pos);
     holder.scale.setScalar(0.001);
     anchor.add(holder);
-    const f = { obj: holder, base: pos.clone(), phase: Math.random() * 6, spin, born: -1, inner: m };
+    const still = NO_SPIN.has(id);
+    const f = { obj: holder, base: pos.clone(), phase: Math.random() * 6, spin: still ? 0 : spin, still, born: -1, inner: m };
     floaters.push(f);
     m.traverse((o) => { if (o.isMesh) { o.userData.info = info; o.userData.root = holder; } });
     if (info) pickables.push(m);
@@ -102,9 +130,9 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
       info: { title: t.label, subtitle: "Un trofeo que puedes ganar", trophy: t.id },
     })));
   } else {
-    goals.forEach((g, i) => jobs.push(add({
-      id: g.trophy, pos: monthCenter(i), size: 0.17, ghost: !g.completed,
-      info: { title: g.title, subtitle: g.completed ? "¡Propósito cumplido! 🎉" : "En camino… ¡tú puedes!", trophy: g.trophy, completed: g.completed },
+    layoutByMonth(goals.filter((g) => g.completed)).forEach(({ goal: g, pos, size }) => jobs.push(add({
+      id: g.trophy, pos, size,
+      info: { title: g.title, subtitle: `¡Cumplido! 🎉 ${g.completedAt ? fmtDate(g.completedAt) : ""}`.trim(), trophy: g.trophy, completed: true },
     })));
   }
   jobs.push(add({
@@ -112,21 +140,6 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
     info: { title: "Devuberto", subtitle: allDone ? "Trofeo sorpresa: ¡cumpliste todos tus propósitos!" : demo ? "El trofeo sorpresa: cumple todos tus propósitos" : "Completa todos tus propósitos para desbloquearlo", trophy: "devuberto", completed: allDone },
   }));
   await Promise.all(jobs);
-
-  // dulces flotando alrededor del calendario
-  const texLoader = new THREE.TextureLoader();
-  const candyTex = await Promise.all(CANDIES.map((c) => texLoader.loadAsync(`/assets/dale/dulce-${c}.png`)));
-  candyTex.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; });
-  const candies = [];
-  for (let i = 0; i < 14; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: candyTex[i % CANDIES.length], transparent: true, depthWrite: false }));
-    const side = i % 2 ? 1 : -1;
-    s.position.set(side * (0.52 + Math.random() * 0.25), (Math.random() - 0.5) * 1.5, 0.1 + Math.random() * 0.3);
-    s.scale.setScalar(0.09 + Math.random() * 0.08);
-    s.material.rotation = Math.random() * 6;
-    anchor.add(s);
-    candies.push({ s, phase: Math.random() * 6, speed: 0.4 + Math.random() * 0.6 });
-  }
 
   // --- tracking ---
   const { Controller } = await nativeImport(MINDAR_URL);
@@ -200,12 +213,11 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
     for (const f of floaters) {
       const k = f.born < 0 ? 0 : Math.min(1, Math.max(0, (t - f.born) / 0.7));
       f.obj.scale.setScalar(Math.max(0.001, ease(k)));
-      f.obj.position.set(f.base.x, f.base.y, f.base.z + Math.sin(t * 1.6 + f.phase) * 0.012 + 0.015);
-      f.inner.rotation.y = t * f.spin + f.phase;
-    }
-    for (const c of candies) {
-      c.s.position.y += Math.sin(t * c.speed + c.phase) * 0.0006;
-      c.s.material.rotation += 0.004 * c.speed;
+      const bob = Math.sin(t * 1.6 + f.phase);
+      // los que no giran flotan en vertical (arriba y abajo); los demás, suave hacia la cámara
+      f.obj.position.set(f.base.x, f.base.y + (f.still ? bob * 0.016 : 0), f.base.z + (f.still ? 0 : bob * 0.012) + 0.015);
+      f.inner.rotation.y = f.still ? 0 : t * f.spin + f.phase;
+      animateTrophy(f.inner, t);
     }
     renderer.render(scene, camera);
   });

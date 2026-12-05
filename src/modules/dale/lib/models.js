@@ -77,3 +77,27 @@ async function renderThumbs() {
   renderer.forceContextLoss();
   return out;
 }
+
+// ---- animación procedural por nombre de nodo (alas del colibrí, flama del cohete) ----
+const animCache = new WeakMap();
+function findAnim(root) {
+  const a = { wingL: null, wingR: null, flame: null };
+  root.traverse((o) => { if (o.name === "wingL" || o.name === "wingR" || o.name === "flame") a[o.name] = o; });
+  if (a.flame) a.flameBase = a.flame.scale.clone();
+  return a;
+}
+/** t en segundos. Seguro de llamar con cualquier trofeo: si no tiene alas/flama no hace nada. */
+export function animateTrophy(root, t) {
+  let a = animCache.get(root);
+  if (!a) { a = findAnim(root); animCache.set(root, a); }
+  if (a.wingR || a.wingL) {
+    const flap = Math.sin(t * 28) * 0.55;
+    if (a.wingR) a.wingR.rotation.z = flap;
+    if (a.wingL) a.wingL.rotation.z = -flap;
+  }
+  if (a.flame) {
+    const k = 1 + 0.16 * Math.sin(t * 26) + 0.09 * Math.sin(t * 43 + 1.3);
+    const w = 1 + 0.07 * Math.sin(t * 35);
+    a.flame.scale.set(a.flameBase.x * w, a.flameBase.y * k, a.flameBase.z * w);
+  }
+}
