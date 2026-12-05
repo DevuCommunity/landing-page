@@ -1,6 +1,9 @@
 ---
 import { Image } from "astro:assets"
 import { LanguageSelector } from "./language-selector"
+
+// En páginas internas (p. ej. /events/...) las anclas deben apuntar a la home: base="/"
+const { base = "" } = Astro.props
 ---
 <style>
   .nav-link {
@@ -56,35 +59,35 @@ import { LanguageSelector } from "./language-selector"
   border-r-0
 ">
   <div class="flex items-enter gap-4">
-    <a id="devu-logo" href="#home" class="nav-link Inter">
+    <a id="devu-logo" href={`${base}#home`} class="nav-link Inter">
       <Image decoding="async" loading="eager" src='/public/assets/devu-icon.svg' alt="Devu" width="35" height="42" />
     </a>
     <ul class="hidden lg:flex lg:flex-row items-center gap-4">
       <!-- hide options in small screens -->
       <li class="">
-        <a href="#about" class="nav-link Fredoka">Sobre nosotros</a>
+        <a href={`${base}#about`} class="nav-link Fredoka">Sobre nosotros</a>
       </li>
       <li class="">
-        <a href="#events" class="nav-link Fredoka">Eventos</a>
+        <a href={`${base}#events`} class="nav-link Fredoka">Eventos</a>
       </li>
       <li class="">
-        <a href="#projects" class="nav-link Fredoka">Proyectos</a>
+        <a href={`${base}#projects`} class="nav-link Fredoka">Proyectos</a>
       </li>
       <li class="">
-        <a href="#gallery" class="nav-link Fredoka">Galería</a>
+        <a href={`${base}#gallery`} class="nav-link Fredoka">Galería</a>
       </li>
       <li class="">
-        <a href="#team" class="nav-link Fredoka">Equipo</a>
+        <a href={`${base}#team`} class="nav-link Fredoka">Equipo</a>
       </li>
     </ul>
   </div>
   <div class="hidden lg:flex lg:flex-row items-center gap-3">
     <ul class="flex flex-row items-center gap-3">
       <li>
-        <a href="#communities" class="nav-link Fredoka">Comunidades aliadas</a>
+        <a href={`${base}#communities`} class="nav-link Fredoka">Comunidades aliadas</a>
       </li>
       <li>
-        <a href="#footer" class="nav-link Fredoka">Contacto</a>
+        <a href={`${base}#footer`} class="nav-link Fredoka">Contacto</a>
       </li>
     </ul>
     <div class="
@@ -121,12 +124,12 @@ import { LanguageSelector } from "./language-selector"
 <!-- Mobile Dropdown Menu -->
 <div id="mobile-menu" class="fixed inset-0 bg-gray-900 p-4 hidden lg:hidden z-10 pt-24">
   <ul class="flex flex-col gap-8 text-white text-2xl items-center">
-    <li><a href="#about" class="mobile nav-link Fredoka">Sobre nosotros</a></li>
-    <li><a href="#events" class="mobile nav-link Fredoka">Eventos</a></li>
-    <li><a href="#projects" class="mobile nav-link Fredoka">Proyectos</a></li>
-    <li><a href="#gallery" class="mobile nav-link Fredoka">Galería</a></li>
-    <li><a href="#team" class="mobile nav-link Fredoka">Equipo</a></li>
-    <li><a href="#footer" class="mobile nav-link Fredoka">Contacto</a></li>
+    <li><a href={`${base}#about`} class="mobile nav-link Fredoka">Sobre nosotros</a></li>
+    <li><a href={`${base}#events`} class="mobile nav-link Fredoka">Eventos</a></li>
+    <li><a href={`${base}#projects`} class="mobile nav-link Fredoka">Proyectos</a></li>
+    <li><a href={`${base}#gallery`} class="mobile nav-link Fredoka">Galería</a></li>
+    <li><a href={`${base}#team`} class="mobile nav-link Fredoka">Equipo</a></li>
+    <li><a href={`${base}#footer`} class="mobile nav-link Fredoka">Contacto</a></li>
   </ul>
 </div>
 <script>

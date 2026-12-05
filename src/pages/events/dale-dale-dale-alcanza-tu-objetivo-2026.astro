@@ -1,0 +1,314 @@
+---
+import "../../modules/shared/styles/global.css"
+import "../../modules/dale/dale.css"
+import LandingLayout from "../../modules/landing/components/layout/index.astro"
+import NavbarMenu from "../../modules/landing/components/layout/navbar.astro"
+import DaleRoot from "../../modules/dale/components/DaleRoot.jsx"
+
+const candies = [
+  { c: "amarillo", top: "8%", left: "4%", w: 54, d: "9s", r: "-20deg" },
+  { c: "azul", top: "20%", left: "46%", w: 44, d: "11s", r: "25deg", delay: "1s" },
+  { c: "rojo", top: "64%", left: "8%", w: 58, d: "10s", r: "40deg", delay: "2s" },
+  { c: "verde", top: "82%", left: "40%", w: 50, d: "8s", r: "-35deg" },
+  { c: "morado", top: "10%", left: "90%", w: 52, d: "12s", r: "15deg", delay: ".5s" },
+  { c: "amarillo", top: "74%", left: "92%", w: 46, d: "9s", r: "60deg", delay: "3s" },
+  { c: "azul", top: "46%", left: "2%", w: 40, d: "13s", r: "-50deg", delay: "1.5s" },
+]
+const title = "Dale, dale, dale, ¡alcanza tu objetivo! 2026 | Devu Community"
+const description = "Evento de Devu Community en Orizaba para alcanzar los objetivos del nuevo año. Registra tus propósitos tech 2027, gana trofeos 3D, vive el calendario interactivo de Devu y suelta tu tip."
+---
+<LandingLayout title={title} description={description} image="https://devu.community/assets/dale/poster.jpg" url="https://devu.community/events/dale-dale-dale-alcanza-tu-objetivo-2026">
+  <NavbarMenu base="/" />
+  <div class="dale-page">
+
+    <!-- HERO -->
+    <header class="dale-hero" id="dale-hero">
+      <div class="dale-candy-fx" id="dale-fx" aria-hidden="true"></div>
+      {candies.map((k) => (
+        <img class="dale-candy" src={`/assets/dale/dulce-${k.c}.png`} alt="" width={k.w} height={k.w}
+          style={`top:${k.top};left:${k.left};width:${k.w}px;--d:${k.d};--r:${k.r};--delay:${k.delay ?? "0s"}`} />
+      ))}
+      <div class="dale-hero-inner">
+        <div>
+          <h1 class="dale-title Fredoka" aria-label="Dale, dale, dale, alcanza tu objetivo">
+            <span class="dale-t1" aria-hidden="true">Dale</span>
+            <span class="dale-t2" aria-hidden="true"><b>dale</b><i>dale</i><em>!!</em></span>
+            <span class="dale-t3" aria-hidden="true">alcanza <b>tu</b></span>
+            <span class="dale-t4" aria-hidden="true">objetivo</span>
+          </h1>
+          <p class="dale-meta-line">Orizaba Ver. 2026</p>
+          <p class="dale-meta-sub">Diciembre 05 &nbsp;|&nbsp; CECATI 170</p>
+          <p class="dale-pitch">
+            Cada enero nos proponemos mucho y casi nunca llegamos. Hoy rompemos la piñata de los objetivos:
+            registra tus <strong>propósitos tech 2027</strong>, elige el trofeo 3D que ganarás al cumplirlos y míralos
+            cobrar vida en el calendario interactivo que te regalamos.
+          </p>
+          <div class="dale-cta">
+            <button class="dale-btn dale-btn-green dale-btn-lg" data-dale-open="app">🎯 Mis propósitos</button>
+            <button class="dale-btn dale-btn-purple dale-btn-lg" data-dale-open="ar">📷 Calendario interactivo</button>
+            <a class="dale-btn dale-btn-pink dale-btn-lg" href="#tips">💬 Tips de la comunidad</a>
+          </div>
+        </div>
+        <div class="dale-hang-col" id="dale-hang">
+          <span class="dale-measure" id="dale-measure" aria-hidden="true"></span>
+          <svg class="dale-rope" aria-hidden="true">
+            <defs>
+              <linearGradient id="dale-rope-g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f0d6b8" /><stop offset="1" stop-color="#c79a6b" />
+              </linearGradient>
+            </defs>
+            <path id="dale-rope-path" fill="none" stroke="url(#dale-rope-g)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <button type="button" class="dale-pinata-btn" id="dale-pinata" aria-label="Piñata: tócala para golpearla o arrástrala para estirar el hilo">
+            <span class="dale-pinata-fix"><img src="/assets/dale/pinata.png" alt="" width="400" height="400" draggable="false" /></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- EL EVENTO -->
+    <section class="dale-section" id="evento">
+      <h2 class="dale-h2 Fredoka">El evento</h2>
+      <p class="dale-lead">
+        Dos charlas para ver tus metas con otra perspectiva, convivencia, piñata y comunidad. Gratis y sin patrocinadores:
+        lo hacemos entre personas que queremos que más gente se anime a crecer en tech.
+      </p>
+      <div class="dale-info-grid">
+        <div class="dale-info-card"><b>Cuándo</b><span>5 de diciembre de 2026 · 12:30 – 5:30 p.m. (GMT-6)</span></div>
+        <div class="dale-info-card"><b>Dónde</b><span>CECATI 170 · Orizaba, Veracruz</span></div>
+        <div class="dale-info-card"><b>Qué te llevas</b><span>Kit con aguinaldo, stickers y el calendario Devu 2027, que cobra vida con tu cámara</span></div>
+      </div>
+      <div class="dale-speakers">
+        <article class="dale-speaker">
+          <img src="/assets/dale/speaker-sarai.jpg" alt="Sarai San Juan Escalona" width="96" height="96" loading="lazy" />
+          <div>
+            <h3>Sarai San Juan Escalona</h3>
+            <p class="role">Platform Experience en MELI</p>
+            <p class="talk">No tienes que saberlo todo para avanzar</p>
+          </div>
+          <p class="bio">Ingeniera en Sistemas por el Instituto Tecnológico de Orizaba, con 4 años en Mercado Libre. Hoy mejora la experiencia de desarrollo con herramientas, plataformas y soluciones enfocadas en la experiencia agéntica.</p>
+        </article>
+        <article class="dale-speaker">
+          <img src="/assets/dale/speaker-david.jpg" alt="David Cruz Portilla" width="96" height="96" loading="lazy" />
+          <div>
+            <h3>David Cruz Portilla</h3>
+            <p class="role">Product Owner en ARY</p>
+            <p class="talk">Llegar más lejos o tener más tiempo, ¿qué buscas? Cómo usar la IA según tus metas</p>
+          </div>
+          <p class="bio">Ingeniero mecatrónico, Product Owner en ARY (una insurtech mexicana que democratiza los seguros) y divulgador tech en redes sociales y conferencias.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ¿CÓMO FUNCIONA? -->
+    <section class="dale-section" id="como-funciona">
+      <h2 class="dale-h2 Fredoka">¿Cómo funciona?</h2>
+      <div class="dale-info-grid">
+        <div class="dale-info-card"><b>1 · Escribe</b><span>Hasta 5 propósitos tech con tu motivación, una frase de ánimo, tu plan y la recompensa que te darás.</span></div>
+        <div class="dale-info-card"><b>2 · Elige tu trofeo</b><span>Piñata, flor, estrella, colibrí, cangrejo, laptop, cohete o dulce, en 3D.</span></div>
+        <div class="dale-info-card"><b>3 · Cúmplelo</b><span>Cuéntanos cómo lo lograste y, si quieres, sube una foto. Cumple todos y se desbloquea el Devuberto de la suerte.</span></div>
+        <div class="dale-info-card"><b>4 · Calendario interactivo</b><span>Apunta tu cámara al calendario que te regalamos en el evento y mira tus trofeos en su mes. Sin instalar nada: funciona desde el navegador.</span></div>
+      </div>
+    </section>
+
+    <!-- MURO + TIPS (interactivo) -->
+    <DaleRoot client:only="react" />
+
+  </div>
+</LandingLayout>
+
+<script>
+  // Los botones del hero abren los paneles de la isla React.
+  document.querySelectorAll<HTMLElement>('[data-dale-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('dale:open', { detail: { view: btn.dataset.daleOpen } }));
+    });
+  });
+</script>
+
+<script>
+  // Piñata colgando de un hilo. La piñata es una masa en péndulo con un resorte amortiguado muy rígido
+  // (el hilo se estira apenas ~10 %); el hilo se dibuja como una cadena de nodos que la sigue y ondula.
+  // Tocar = golpe (se balancea y suelta dulces). Arrastrar = estirar un poco el hilo; al soltar vuelve a su sitio.
+  const hero = document.getElementById('dale-hero') as HTMLElement | null;
+  const col = document.getElementById('dale-hang') as HTMLElement | null;
+  const measure = document.getElementById('dale-measure') as HTMLElement | null;
+  const pinata = document.getElementById('dale-pinata') as HTMLButtonElement | null;
+  const ropePath = document.getElementById('dale-rope-path') as unknown as SVGPathElement | null;
+  const fx = document.getElementById('dale-fx') as HTMLElement | null;
+  if (hero && col && measure && pinata && ropePath && fx) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLORS = ['amarillo', 'azul', 'morado', 'rojo', 'verde'];
+    const LOOP_X = 0.62, LOOP_Y = 0.17;   // argolla de la piñata dentro de su imagen
+    const SUB = 3, dt = 1 / 60 / SUB;
+    const G = 1150;                       // gravedad (px/s²)
+    const K = 600, C = 8, AIR = 0.35;     // resorte del hilo (rígido), su amortiguación y resistencia del aire
+    const MAX_STRETCH = 1.1, CONE = 60;   // cuánto se puede estirar (×L) y ángulo máximo al arrastrar (grados)
+    const N = 14, ITER = 8, ROPE_STIFF = 0.5; // nodos del hilo visible
+
+    let L = 160, size = 240, cx = 0, seg = 10;
+    let bob = { x: 0, y: 0, vx: 0, vy: 0 };
+    let rope: { x: number; y: number; px: number; py: number }[] = [];
+    let dragging = false, pointerId = -1;
+    let target = { x: 0, y: 0 }, grab = { x: 0, y: 0 }, down = { x: 0, y: 0, t: 0 };
+    let vel = { x: 0, y: 0 }, lastMove = { x: 0, y: 0, t: 0 };
+    let tilt = 0, idle = 0;
+
+    const stepBob = () => {
+      if (dragging) {
+        // el dedo manda: la piñata lo sigue con un poco de suavidad
+        const k = 1 - Math.pow(1 - 0.35, 1 / SUB);
+        bob.x += (target.x - bob.x) * k; bob.y += (target.y - bob.y) * k; bob.vx = 0; bob.vy = 0;
+        return;
+      }
+      const d = Math.hypot(bob.x, bob.y) || 1e-6, ux = bob.x / d, uy = bob.y / d;
+      let ax = -AIR * bob.vx, ay = G - AIR * bob.vy;
+      if (d > L) { // hilo tenso: resorte + amortiguación a lo largo del hilo (si está flojo no empuja)
+        const f = -K * (d - L) - C * (bob.vx * ux + bob.vy * uy);
+        ax += f * ux; ay += f * uy;
+      }
+      bob.vx += ax * dt; bob.vy += ay * dt; bob.x += bob.vx * dt; bob.y += bob.vy * dt;
+    };
+
+    const stepRope = () => {
+      for (let i = 1; i < N; i++) {
+        const p = rope[i];
+        const vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985;
+        p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G * 0.5 * dt * dt;
+      }
+      const e = rope[N]; e.px = e.x; e.py = e.y; e.x = bob.x; e.y = bob.y; // la punta sigue a la piñata
+      for (let k = 0; k < ITER; k++) {
+        for (let i = 0; i < N; i++) {
+          const a = rope[i], b = rope[i + 1];
+          const wa = i === 0 ? 0 : 1, wb = i + 1 === N ? 0 : 1, ws = wa + wb;
+          if (!ws) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+          const diff = ((d - seg) / d) * ROPE_STIFF / ws;
+          a.x += dx * diff * wa; a.y += dy * diff * wa; b.x -= dx * diff * wb; b.y -= dy * diff * wb;
+        }
+      }
+    };
+
+    const init = () => {
+      const r = col.getBoundingClientRect();
+      L = measure.offsetHeight || 160; size = measure.offsetWidth || 240; cx = r.width / 2; seg = L / N;
+      bob = { x: 0, y: L, vx: 0, vy: 0 };
+      rope = Array.from({ length: N + 1 }, (_, i) => ({ x: 0, y: i * seg, px: 0, py: i * seg }));
+      for (let i = 0; i < 600; i++) { stepBob(); stepRope(); } // arranca ya asentada
+      tilt = 0;
+    };
+    init();
+    new ResizeObserver(init).observe(col);
+
+    // ---- dulces ----
+    type Candy = { el: HTMLImageElement; x: number; y: number; vx: number; vy: number; r: number; vr: number; age: number };
+    const candies: Candy[] = [];
+    const burst = (dir: number, count?: number) => {
+      const hr = hero.getBoundingClientRect(), pr = pinata.getBoundingClientRect();
+      const cxp = pr.left + pr.width / 2 - hr.left, cyp = pr.top + pr.height * 0.55 - hr.top;
+      const n = count ?? (reduce ? 4 : 9 + Math.floor(Math.random() * 5));
+      for (let i = 0; i < n && candies.length < 70; i++) {
+        const el = document.createElement('img');
+        el.src = `/assets/dale/dulce-${COLORS[Math.floor(Math.random() * COLORS.length)]}.png`;
+        el.alt = ''; el.draggable = false;
+        const sz = 22 + Math.random() * 18;
+        el.style.cssText = `position:absolute;left:0;top:0;width:${sz}px;height:${sz}px;pointer-events:none;will-change:transform,opacity`;
+        fx.appendChild(el);
+        candies.push({ el, x: cxp + (Math.random() - 0.5) * pr.width * 0.4, y: cyp + (Math.random() - 0.3) * pr.height * 0.3,
+          vx: dir * (40 + Math.random() * 200) + (Math.random() - 0.5) * 160, vy: -(140 + Math.random() * 260),
+          r: Math.random() * 360, vr: (Math.random() - 0.5) * 720, age: 0 });
+      }
+    };
+
+    // ---- interacción: tocar = golpe, arrastrar = estirar ----
+    const local = (e: PointerEvent) => { const r = col.getBoundingClientRect(); return { x: e.clientX - r.left - cx, y: e.clientY - r.top }; };
+    const clampTarget = (x: number, y: number) => {
+      y = Math.max(L * 0.3, y);
+      const maxA = (CONE * Math.PI) / 180, a = Math.max(-maxA, Math.min(maxA, Math.atan2(x, y)));
+      let d = Math.hypot(x, y); const dMax = L * MAX_STRETCH; if (d > dMax) d = dMax;
+      return { x: Math.sin(a) * d, y: Math.cos(a) * d };
+    };
+    const kick = (v: number) => { bob.vx = v; bob.vy = 0; };
+    const hitFx = (dir: number) => { pinata.classList.remove('is-hit'); void pinata.offsetWidth; pinata.classList.add('is-hit'); burst(dir); };
+    const hitSpeed = () => (reduce ? 0.3 : 0.5 + Math.random() * 0.12) * Math.sqrt(G * L);
+
+    pinata.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      idle = 0;
+      dragging = true; pointerId = e.pointerId; pinata.setPointerCapture(e.pointerId); pinata.classList.add('is-drag');
+      const l = local(e);
+      grab = { x: l.x - bob.x, y: l.y - bob.y };
+      down = { x: e.clientX, y: e.clientY, t: performance.now() };
+      target = { x: bob.x, y: bob.y }; lastMove = { x: l.x, y: l.y, t: performance.now() }; vel = { x: 0, y: 0 };
+    });
+    pinata.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      const l = local(e), now = performance.now(), el = Math.max(16, now - lastMove.t) / 1000; // ≥16 ms: evita velocidades absurdas
+      vel = { x: (l.x - lastMove.x) / el, y: (l.y - lastMove.y) / el };
+      lastMove = { x: l.x, y: l.y, t: now };
+      target = clampTarget(l.x - grab.x, l.y - grab.y);
+    });
+    const release = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      idle = 0;
+      dragging = false; pinata.classList.remove('is-drag');
+      try { pinata.releasePointerCapture(e.pointerId); } catch {}
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), quick = performance.now() - down.t < 350;
+      const pr = pinata.getBoundingClientRect();
+      if (moved < 8 && quick) {
+        // golpe: si pegas del lado izquierdo se va a la derecha (y al revés)
+        const dir = e.clientX < pr.left + pr.width / 2 ? 1 : -1;
+        kick(dir * hitSpeed()); hitFx(dir);
+      } else {
+        // soltar: sale con la mitad de la velocidad del dedo y el hilo vuelve a su sitio
+        bob.vx = Math.max(-500, Math.min(500, vel.x * 0.5)); bob.vy = Math.max(-500, Math.min(500, vel.y * 0.5));
+        if (Math.hypot(bob.x, bob.y) > L * 1.06) burst(bob.x > 0 ? -1 : 1, 4);
+      }
+    };
+    pinata.addEventListener('pointerup', release);
+    pinata.addEventListener('pointercancel', release);
+    pinata.addEventListener('keydown', (e) => { // accesible con teclado
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); idle = 0;
+        const dir = Math.random() < 0.5 ? 1 : -1; kick(dir * hitSpeed()); hitFx(dir);
+      }
+    });
+
+    const draw = () => {
+      const X = (n: number) => (cx + n).toFixed(1);
+      let d = `M ${X(rope[0].x)} ${rope[0].y.toFixed(1)}`;
+      for (let i = 1; i < N; i++) {
+        const mx = (rope[i].x + rope[i + 1].x) / 2, my = (rope[i].y + rope[i + 1].y) / 2;
+        d += ` Q ${X(rope[i].x)} ${rope[i].y.toFixed(1)} ${X(mx)} ${my.toFixed(1)}`;
+      }
+      d += ` L ${X(rope[N].x)} ${rope[N].y.toFixed(1)}`;
+      ropePath.setAttribute('d', d);
+
+      // la piñata cuelga siguiendo el último tramo del hilo (con un poco de inercia al girar)
+      const e = rope[N], f = rope[N - 2];
+      tilt += (-Math.atan2(e.x - f.x, e.y - f.y) - tilt) * 0.22;
+      pinata.style.transform = `translate(${(cx + e.x - LOOP_X * size).toFixed(1)}px, ${(e.y - LOOP_Y * size).toFixed(1)}px) rotate(${tilt.toFixed(4)}rad)`;
+    };
+
+    let last = performance.now();
+    const frame = (now: number) => {
+      const el = Math.min(0.05, (now - last) / 1000); last = now;
+      for (let i = 0; i < SUB; i++) { stepBob(); stepRope(); }
+      // si nadie la toca en más de 5 s, se balancea un poquito (y lo repite cada 5 s mientras siga sola)
+      idle += el;
+      if (!reduce && !dragging && idle > 5 && Math.hypot(bob.vx, bob.vy) < 8 && Math.abs(bob.x) < 6) { kick((Math.random() < 0.5 ? -1 : 1) * 0.22 * Math.sqrt(G * L)); idle = 0; }
+      draw();
+
+      const h = hero.clientHeight;
+      for (let i = candies.length - 1; i >= 0; i--) {
+        const c = candies[i];
+        c.age += el; c.vy += 900 * el; c.x += c.vx * el; c.y += c.vy * el; c.r += c.vr * el;
+        c.el.style.transform = `translate(${c.x}px, ${c.y}px) rotate(${c.r}deg)`;
+        c.el.style.opacity = String(Math.max(0, Math.min(1, (2.8 - c.age) / 0.5)));
+        if (c.y > h + 60 || c.age > 2.8) { c.el.remove(); candies.splice(i, 1); }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+</script>

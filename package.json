@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node scripts/set-vercel-runtime.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -28,5 +28,8 @@
     "tailwindcss": "3.4.3",
     "three": "^0.166.1",
     "typescript": "5.4.4"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }

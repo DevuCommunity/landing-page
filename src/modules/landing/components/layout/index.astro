@@ -7,6 +7,14 @@ const lang = Astro.url.searchParams.get('lang');
 const isValidLocale = i18n.availableLocales.includes(lang)
 i18n.locale = isValidLocale ? lang : 'es'
 
+// optional per-page SEO props
+const {
+  title = "Devu Community",
+  description = "Devu es una comunidad abierta donde desarrolladores y aficionados a la tecnología comparten conocimientos, apoyándose mutuamente para crecer juntos.",
+  image = "https://devu-landing-statics.s3.us-east-1.amazonaws.com/gallery/2024-09-07+SuperHappyDevHouse/459198389_392606940311527_8422109857485961691_n.jpg",
+  url = "https://devu.community",
+} = Astro.props;
+
 // localization strings 
 const localizationStrings = {
   locale: i18n.locale,
@@ -23,7 +31,7 @@ const localizationStrings = {
     <link rel="sitemap" href="/sitemap.xml" />
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Devu es una comunidad abierta donde desarrolladores y aficionados a la tecnología comparten conocimientos, apoyándose mutuamente para crecer juntos." />
+    <meta name="description" content={description} />
     <meta name="keywords" content="devu, comunidad, desarrolladores, tecnología, conocimiento, experiencias, ayuda, crecimiento" />
     <meta name="author" content="Devu Community" />
     <meta name="robots" content="index, follow" />
@@ -32,21 +40,21 @@ const localizationStrings = {
     <!-- Twitter Card data -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@DevuCommunity" />
-    <meta name="twitter:title" content="Devu Community" />
-    <meta name="twitter:description" content="Únete a Devu y sé parte de una comunidad de desarrolladores que comparten conocimientos y experiencias para ayudarse a crecer juntos." />
-    <meta name="twitter:image" content="https://devu-landing-statics.s3.us-east-1.amazonaws.com/gallery/2024-09-07+SuperHappyDevHouse/459198389_392606940311527_8422109857485961691_n.jpg" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
 
     <!-- Open Graph data -->
-    <meta property="og:title" content="Devu Community" />
-    <meta property="og:description" content="Únete a Devu, una comunidad abierta para desarrolladores y entusiastas de la tecnología que buscan compartir conocimientos y crecer juntos." />
-    <meta property="og:image" content="https://devu-landing-statics.s3.us-east-1.amazonaws.com/gallery/2024-09-07+SuperHappyDevHouse/459198389_392606940311527_8422109857485961691_n.jpg" />
-    <meta property="og:url" content="https://devu.community" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Devu Community" />
     <meta property="og:locale" content="es_MX" />
 
     <!-- Title -->
-    <title>Devu Community</title>
+    <title>{title}</title>
   </head>
 	<body>
     <main

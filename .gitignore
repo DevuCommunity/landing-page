@@ -2,3 +2,11 @@ node_modules
 .idea
 .code
 .vscode
+.vercel
+dist
+.DS_Store
+
+# variables de entorno locales (nunca se versionan)
+.env
+.env.*
+!.env.example
