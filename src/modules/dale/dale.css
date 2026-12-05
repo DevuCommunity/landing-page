@@ -205,22 +205,22 @@
 html:has(.dale-page) { scroll-behavior: smooth; }
 .dale-section { scroll-margin-top: 84px; }
 
-/* --- piñata colgando (landing del evento) --- */
+/* --- piñata colgando de un cable elástico (landing del evento) --- */
 .dale-hero { align-items: start; }
 .dale-hero-inner { align-items: start; }
 .dale-candy-fx { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
-.dale-hang-col { --L: clamp(110px, 26vh, 250px); --W: clamp(190px, 26vw, 330px); position: relative; z-index: 4; margin-top: -3rem; height: clamp(320px, 62vh, 560px); display: flex; justify-content: center; }
-.dale-pivot { position: absolute; top: 0; left: 50%; width: 0; height: 100%; transform-origin: 0 0; }
-.dale-thread { position: absolute; left: -1px; top: 0; width: 2px; height: var(--L); background: linear-gradient(#e8c9a8, #c79a6b); box-shadow: 0 0 0 .5px rgba(0,0,0,.25); border-radius: 2px; }
-/* la argolla de la piñata está en ~64% x / ~17% y de la imagen: ahí se ata el hilo */
-.dale-pinata-btn { position: absolute; left: 0; top: calc(var(--L) - var(--W) * 0.17); transform: translateX(-64%); width: var(--W); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.dale-pinata-btn img { width: 100%; height: auto; display: block; filter: drop-shadow(0 16px 20px rgba(0,0,0,.4)); user-select: none; -webkit-user-drag: none; }
+.dale-hang-col { --L: clamp(110px, 26vh, 250px); --W: clamp(190px, 26vw, 330px); position: relative; z-index: 4; margin-top: -3rem; height: clamp(360px, 66vh, 600px); }
+.dale-measure { position: absolute; left: 0; top: 0; width: var(--W); height: var(--L); visibility: hidden; pointer-events: none; }
+.dale-rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.dale-pinata-btn { position: absolute; left: 0; top: 0; width: var(--W); padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transform-origin: 62% 17%; will-change: transform; }
+.dale-pinata-btn.is-drag { cursor: grabbing; }
+/* la imagen original queda inclinada ~23° respecto a su argolla: la enderezamos */
+.dale-pinata-fix { display: block; transform: rotate(-23deg); transform-origin: 62% 17%; }
+.dale-pinata-btn img { width: 100%; height: auto; display: block; filter: drop-shadow(0 16px 20px rgba(0,0,0,.4)); pointer-events: none; transform-origin: 62% 17%; }
 .dale-pinata-btn:focus-visible { outline: 3px solid #fff; outline-offset: 6px; border-radius: 1rem; }
-.dale-pinata-btn img { transform-origin: 64% 17%; }
 .dale-pinata-btn.is-hit img { animation: dale-whack .28s ease-out; }
 @keyframes dale-whack { 0% { transform: scale(1); } 25% { transform: scale(.9, 1.06); } 60% { transform: scale(1.05, .96); } 100% { transform: scale(1); } }
-.dale-hang-hint { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0; background: rgba(1,17,38,.7); border: 1px solid var(--dale-line); border-radius: 999px; padding: .3rem .9rem; font-size: .85rem; color: #dfe6f3; pointer-events: none; white-space: nowrap; }
-@media (max-width: 899px) { .dale-hang-col { --L: clamp(80px, 16vh, 150px); --W: clamp(170px, 46vw, 250px); order: -1; height: clamp(280px, 46vh, 420px); margin-top: -3rem; } }
+@media (max-width: 899px) { .dale-hang-col { --L: clamp(80px, 16vh, 150px); --W: clamp(170px, 46vw, 250px); order: -1; height: clamp(300px, 48vh, 440px); margin-top: -3rem; } }
 
 .dale-ar-title { position: absolute; top: max(1.1rem, env(safe-area-inset-top)); left: 1rem; z-index: 5; font-family: "FredokaOne", sans-serif; font-size: 1.05rem; background: rgba(1,17,38,.75); border-radius: 999px; padding: .5rem 1rem; color: var(--dale-cream); }
 .dale-ar-promo { position: absolute; left: 50%; bottom: max(1.5rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; width: min(92vw, 440px); background: rgba(1,17,38,.9); border: 2px solid var(--dale-mint); border-radius: 1.4rem; padding: .9rem 1.1rem; display: grid; gap: .6rem; justify-items: center; text-align: center; animation: dale-pop .3s; }
