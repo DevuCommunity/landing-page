@@ -53,7 +53,8 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
           <span class="dale-measure" id="dale-measure" aria-hidden="true"></span>
           <svg class="dale-rope" aria-hidden="true">
             <defs>
-              <linearGradient id="dale-rope-g" x1="0" y1="0" x2="0" y2="1">
+              <!-- userSpaceOnUse: con el hilo perfectamente recto su caja mide 0 de ancho y un degradado en unidades de caja no se pintaría -->
+              <linearGradient id="dale-rope-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="260">
                 <stop offset="0" stop-color="#f0d6b8" /><stop offset="1" stop-color="#c79a6b" />
               </linearGradient>
             </defs>
