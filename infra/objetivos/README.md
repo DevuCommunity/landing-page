@@ -14,8 +14,25 @@ Requiere AWS CLI con credenciales. Es idempotente:
 ./infra/objetivos/deploy.sh
 ```
 
-Al final imprime `ApiUrl`, `UserPoolClientId`, etc. El front los lee de `src/modules/dale/lib/config.js`
-(o de `PUBLIC_DALE_API_URL`, `PUBLIC_DALE_CLIENT_ID`, `PUBLIC_DALE_REGION`). No son secretos.
+Al final imprime `ApiUrl`, `UserPoolClientId`, `Region`, etc.
+
+## Variables de entorno del front (sin valores embebidos en el código)
+
+El front lee la configuración **solo** de variables de entorno (ver `.env.example`):
+
+| Variable | Qué es |
+|---|---|
+| `PUBLIC_DALE_REGION` | Región del user pool de Cognito |
+| `PUBLIC_DALE_CLIENT_ID` | App client de Cognito (cliente público, sin secreto) |
+| `PUBLIC_DALE_API_URL` | URL base de la API (API Gateway) |
+
+- **Vercel:** `./infra/objetivos/sync-vercel-env.sh` las toma del stack y las carga con el CLI de Vercel
+  (`vercel login` y `vercel link` previos). También se pueden definir a mano en *Project Settings → Environment Variables*.
+- **Local:** copia `.env.example` a `.env.local` o corre `vercel env pull .env.local --environment development`.
+- Si faltan, la app avisa «El servicio del evento no está configurado» en vez de fallar en silencio.
+- Las `PUBLIC_*` terminan en el bundle del navegador: solo identificadores públicos. **Un secreto real
+  (API key, credenciales de AWS…) nunca debe llevar el prefijo `PUBLIC_`.** Aquí no hay ninguno: la Lambda usa su
+  rol de IAM y las credenciales de AWS solo viven en la máquina de quien despliega.
 
 ## Notas
 

@@ -1,7 +1,8 @@
-import { CONFIG } from "./config.js";
+import { CONFIG, CONFIG_ERROR } from "./config.js";
 import { getIdToken } from "./auth.js";
 
 async function req(method, path, { body, auth = false } = {}) {
+  if (!CONFIG.ready) throw new Error(CONFIG_ERROR);
   const headers = {};
   if (body) headers["content-type"] = "application/json";
   if (auth) {

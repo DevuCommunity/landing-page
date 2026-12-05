@@ -1,5 +1,5 @@
 // Cliente mínimo de Cognito (sin SDK): inicio de sesión sin contraseña con código por correo (EMAIL_OTP).
-import { CONFIG } from "./config.js";
+import { CONFIG, CONFIG_ERROR } from "./config.js";
 
 const ENDPOINT = `https://cognito-idp.${CONFIG.region}.amazonaws.com/`;
 const STORE = "dale26:session";
@@ -20,6 +20,7 @@ const FRIENDLY = {
 };
 
 async function call(target, body) {
+  if (!CONFIG.ready) throw new AuthError("Config", CONFIG_ERROR);
   let res;
   try {
     res = await fetch(ENDPOINT, {

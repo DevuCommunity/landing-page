@@ -1,12 +1,21 @@
-// Valores públicos (no son secretos): identifican el user pool y la API del evento.
-// Se pueden sobreescribir con variables PUBLIC_* en Vercel.
+// Configuración del backend del evento. NO hay valores embebidos: todo viene de variables de entorno
+// (Vercel → Project Settings → Environment Variables, o .env.local en desarrollo; ver .env.example).
+//
+// Las variables PUBLIC_* se incluyen en el bundle del navegador, así que aquí solo van identificadores
+// públicos (URL de la API, ID de cliente de Cognito sin secreto, región). Un secreto real (API key,
+// credenciales de AWS...) NUNCA debe llevar el prefijo PUBLIC_ ni usarse en código de cliente.
 const env = import.meta.env;
 
 export const CONFIG = {
-  region: env.PUBLIC_DALE_REGION || "us-east-1",
-  userPoolClientId: env.PUBLIC_DALE_CLIENT_ID || "7pd5f6cbl1c3pvveooa74gt6cm",
-  apiUrl: (env.PUBLIC_DALE_API_URL || "https://6r6en19i10.execute-api.us-east-1.amazonaws.com").replace(/\/$/, ""),
+  region: env.PUBLIC_DALE_REGION || "",
+  userPoolClientId: env.PUBLIC_DALE_CLIENT_ID || "",
+  apiUrl: (env.PUBLIC_DALE_API_URL || "").replace(/\/$/, ""),
 };
+CONFIG.ready = !!(CONFIG.region && CONFIG.userPoolClientId && CONFIG.apiUrl);
+if (!CONFIG.ready && typeof console !== "undefined") {
+  console.error("[dale] Falta configuración: define PUBLIC_DALE_REGION, PUBLIC_DALE_CLIENT_ID y PUBLIC_DALE_API_URL.");
+}
+export const CONFIG_ERROR = "El servicio del evento no está configurado todavía. Avísale al equipo de Devu.";
 
 export const MAX_GOALS = 5;
 

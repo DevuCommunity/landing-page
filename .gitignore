@@ -5,3 +5,8 @@ node_modules
 .vercel
 dist
 .DS_Store
+
+# variables de entorno locales (nunca se versionan)
+.env
+.env.*
+!.env.example
