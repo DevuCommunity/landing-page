@@ -67,7 +67,7 @@ async function queryAll(params) {
 async function getProfile(sub, email) {
   const r = await db.send(new GetCommand({ TableName: TABLE, Key: { pk: userKey(sub), sk: "PROFILE" } }));
   if (r.Item) return r.Item;
-  const profile = { pk: userKey(sub), sk: "PROFILE", name: defaultName(email), createdAt: Date.now() };
+  const profile = { pk: userKey(sub), sk: "PROFILE", name: defaultName(email), nameSet: false, createdAt: Date.now() };
   await db.send(new PutCommand({ TableName: TABLE, Item: profile }));
   return profile;
 }
@@ -118,14 +118,16 @@ async function syncWall(sub, profile, goals) {
 async function me(sub, email) {
   const profile = await getProfile(sub, email);
   const goals = await listGoals(sub);
-  return { profile: { name: profile.name }, goals: goals.map(publicGoal) };
+  return { profile: { name: profile.name, nameSet: !!profile.nameSet }, goals: goals.map(publicGoal) };
 }
 
 // ---------- handlers ----------
 async function putProfile(sub, email, body) {
   const name = str(body.name, LIMITS.name, { required: true, field: "el nombre" });
+  if (name.length < 2) throw new HttpError(400, "Tu nombre es muy corto");
   const profile = await getProfile(sub, email);
   profile.name = name;
+  profile.nameSet = true;
   await db.send(new PutCommand({ TableName: TABLE, Item: profile }));
   await syncWall(sub, profile, await listGoals(sub));
   return json(200, await me(sub, email));

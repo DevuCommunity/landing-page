@@ -29,7 +29,7 @@ export default function AuthPanel({ onDone, reason }) {
   return (
     <div className="dale-auth">
       <img src="/assets/dale/pinata.png" alt="" className="dale-auth-pinata" width="120" height="120" />
-      <h2 className="Fredoka">{pending ? "Revisa tu correo" : "Entra a tus objetivos"}</h2>
+      <h2 className="Fredoka">{pending ? "Revisa tu correo" : "Entra a tus propósitos"}</h2>
       <p className="dale-muted">
         {pending
           ? <>Te enviamos un código de 6 dígitos a <strong>{pending.email}</strong>. Escríbelo para continuar.</>

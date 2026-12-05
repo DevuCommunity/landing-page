@@ -98,14 +98,14 @@ export default function GoalsApp({ me, setMe, thumbs, onOpenAR, onLoggedOut, onW
       <section className={`dale-surprise ${allDone ? "is-unlocked" : ""}`}>
         <TrophyImg id="devuberto" thumbs={thumbs} size={96} locked={!allDone} />
         <div>
-          <h3 className="Fredoka">Trofeo sorpresa: Devuberto</h3>
+          <h3 className="Fredoka">Devuberto de la suerte</h3>
           <p className="dale-muted">{allDone ? "¡Lo lograste! Cumpliste todos tus propósitos." : "Cumple todos tus propósitos para desbloquearlo."}</p>
           {allDone && <button className="dale-btn dale-btn-green dale-sm" onClick={() => { setWin({ trophy: "devuberto", title: "Cumpliste todos tus propósitos", surprise: true }); setView("win"); }}>Ver mi trofeo</button>}
         </div>
       </section>
 
       <footer className="dale-home-foot">
-        <button className="dale-btn dale-btn-purple" onClick={onOpenAR}>📷 Activar realidad aumentada</button>
+        <button className="dale-btn dale-btn-purple" onClick={onOpenAR}>📷 Calendario interactivo</button>
         <button className="dale-link" onClick={() => { signOut(); onLoggedOut(); }}>Cerrar sesión</button>
       </footer>
     </div>
@@ -231,7 +231,7 @@ function Win({ win, onDone, thumbs }) {
       {win.surprise && win.trophy !== "devuberto" && (
         <div className="dale-surprise is-unlocked">
           <TrophyImg id="devuberto" thumbs={thumbs} size={72} />
-          <p>🎁 <strong>¡Cumpliste todos tus propósitos!</strong> Desbloqueaste el trofeo sorpresa: el Devuberto. Míralo en tu panel.</p>
+          <p>🎁 <strong>¡Cumpliste todos tus propósitos!</strong> Desbloqueaste al Devuberto de la suerte. Míralo en tu panel.</p>
         </div>
       )}
       <button className="dale-btn dale-btn-green" onClick={onDone}>Seguir</button>

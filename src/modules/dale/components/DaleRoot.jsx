@@ -35,7 +35,7 @@ export default function DaleRoot() {
     // permite abrir con #mis-objetivos / #ar desde enlaces o QR
     const fromHash = () => {
       const h = location.hash;
-      if (h === "#mis-objetivos") setPanel("app");
+      if (h === "#mis-objetivos" || h === "#mis-propositos") setPanel("app");
       if (h.startsWith("#ar")) setPanel("ar");
     };
     fromHash();
@@ -44,12 +44,14 @@ export default function DaleRoot() {
   }, []);
 
   const flash = (m) => { setToast(m); setTimeout(() => setToast(""), 3500); };
-  const closePanel = () => { setPanel(null); if (location.hash === "#mis-objetivos" || location.hash.startsWith("#ar")) history.replaceState(null, "", location.pathname); };
+  const closePanel = () => { setPanel(null); if (location.hash === "#mis-objetivos" || location.hash === "#mis-propositos" || location.hash.startsWith("#ar")) history.replaceState(null, "", location.pathname); };
   const loggedOut = useCallback(() => { setSession(null); setMe(null); setPanel(null); }, []);
   const onAuth = (s) => { setSession(s); loadMe(); };
   const goals = me?.goals || [];
   const allDone = goals.length > 0 && goals.every((g) => g.completed);
   const needsAuth = (panel === "app" || panel === "tip") && !session;
+  // al registrarse pedimos el nombre público (aparece junto a tips y logros publicados)
+  const needsName = (panel === "app" || panel === "tip") && !!session && !!me && !me.profile.nameSet;
 
   return (
     <>
@@ -72,8 +74,14 @@ export default function DaleRoot() {
         </Modal>
       )}
 
-      {panel === "app" && session && (
-        <Modal onClose={closePanel} wide label="Mis objetivos">
+      {needsName && (
+        <Modal onClose={closePanel} label="Tu nombre">
+          <NameStep initial={me.profile.name} onDone={(next) => setMe(next)} />
+        </Modal>
+      )}
+
+      {panel === "app" && session && !needsName && (
+        <Modal onClose={closePanel} wide label="Mis propósitos">
           {me
             ? <GoalsApp me={me} setMe={setMe} thumbs={thumbs} onLoggedOut={loggedOut}
                 onOpenAR={() => setPanel("ar")} onWallChanged={() => setWallKey((k) => k + 1)} onClose={closePanel} />
@@ -81,15 +89,15 @@ export default function DaleRoot() {
         </Modal>
       )}
 
-      {panel === "tip" && session && (
+      {panel === "tip" && session && me && !needsName && (
         <Modal onClose={closePanel} label="Agregar un tip">
           <TipForm onDone={() => { closePanel(); setTipsKey((k) => k + 1); flash("¡Tu tip ya está flotando! 🎉"); }} />
         </Modal>
       )}
 
       {panel === "ar" && (
-        <Suspense fallback={<div className="dale-ar"><div className="dale-ar-center"><div className="dale-spinner" /><p>Cargando realidad aumentada…</p></div></div>}>
-          <ARView goals={goals} allDone={allDone} onClose={closePanel} />
+        <Suspense fallback={<div className="dale-ar"><div className="dale-ar-center"><div className="dale-spinner" /><p>Abriendo el calendario interactivo…</p></div></div>}>
+          <ARView goals={goals} allDone={allDone} loggedIn={!!session} onClose={closePanel} onAction={() => setPanel("app")} />
         </Suspense>
       )}
 
@@ -109,13 +117,41 @@ function TipForm({ onDone }) {
   return (
     <form className="dale-form" onSubmit={submit}>
       <h2 className="Fredoka">Agrega un tip</h2>
-      <p className="dale-muted">Comparte algo que te ayude a alcanzar tus objetivos. Aparecerá como una hojita flotando para toda la comunidad (máx. 3 por persona).</p>
+      <p className="dale-muted">Comparte algo que te ayude a alcanzar tus propósitos. Aparecerá como una hojita flotando para toda la comunidad (máx. 3 por persona).</p>
       <Field label="Tu tip">
         <textarea className="dale-input" rows={4} maxLength={240} value={text} onChange={(e) => setText(e.target.value)} required autoFocus />
         <small className="dale-count">{text.length}/240</small>
       </Field>
       {error && <p className="dale-error" role="alert">{error}</p>}
       <button className="dale-btn dale-btn-green" disabled={busy}>{busy ? "Enviando…" : "Soltar mi hojita"}</button>
+    </form>
+  );
+}
+
+function NameStep({ initial, onDone }) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submit = async (e) => {
+    e.preventDefault();
+    const n = name.trim();
+    if (n.length < 2) return setError("Escribe tu nombre (mínimo 2 letras)");
+    setBusy(true); setError("");
+    try { onDone(await api.setName(n)); } catch (err) { setError(err.message); } finally { setBusy(false); }
+  };
+  return (
+    <form className="dale-form" onSubmit={submit}>
+      <img src="/assets/dale/pinata.png" alt="" width="96" height="96" className="dale-auth-pinata" style={{ justifySelf: "center" }} />
+      <h2 className="Fredoka" style={{ textAlign: "center" }}>¿Cómo te llamamos?</h2>
+      <p className="dale-muted" style={{ textAlign: "center" }}>
+        Este nombre aparecerá junto a tus tips y logros cuando los publiques. Nunca mostramos tu correo.
+      </p>
+      <Field label="Tu nombre público" hint="Puede ser tu nombre o un apodo">
+        <input className="dale-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40}
+          placeholder={initial ? `Ej. ${initial}` : "Ej. Chema"} autoComplete="given-name" autoFocus required />
+      </Field>
+      {error && <p className="dale-error" role="alert">{error}</p>}
+      <button className="dale-btn dale-btn-green" disabled={busy}>{busy ? "Guardando…" : "Continuar"}</button>
     </form>
   );
 }

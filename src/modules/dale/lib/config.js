@@ -21,7 +21,7 @@ export const TROPHIES = [
   { id: "cohete", label: "Cohete", color: "#AB7ABF" },
   { id: "dulce", label: "Dulce", color: "#99F2BF" },
 ];
-export const SURPRISE_TROPHY = { id: "devuberto", label: "Devuberto", color: "#AB7ABF" };
+export const SURPRISE_TROPHY = { id: "devuberto", label: "Devuberto de la suerte", color: "#AB7ABF" };
 export const trophyById = (id) => [...TROPHIES, SURPRISE_TROPHY].find((t) => t.id === id) || TROPHIES[0];
 export const trophyUrl = (id) =>
   id === "devuberto" ? "/assets/monster.glb" : `/assets/trophies/${id}.glb`;

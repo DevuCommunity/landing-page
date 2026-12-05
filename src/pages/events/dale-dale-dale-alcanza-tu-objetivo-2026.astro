@@ -15,14 +15,15 @@ const candies = [
   { c: "azul", top: "46%", left: "2%", w: 40, d: "13s", r: "-50deg", delay: "1.5s" },
 ]
 const title = "Dale, dale, dale, ¡alcanza tu objetivo! 2026 | Devu Community"
-const description = "Evento de Devu Community en Orizaba para alcanzar los objetivos del nuevo año. Registra tus propósitos tech 2027, gana trofeos 3D, vive la realidad aumentada con el calendario Devu y suelta tu tip."
+const description = "Evento de Devu Community en Orizaba para alcanzar los objetivos del nuevo año. Registra tus propósitos tech 2027, gana trofeos 3D, vive el calendario interactivo de Devu y suelta tu tip."
 ---
 <LandingLayout title={title} description={description} image="https://devu.community/assets/dale/poster.jpg" url="https://devu.community/events/dale-dale-dale-alcanza-tu-objetivo-2026">
   <NavbarMenu base="/" />
   <div class="dale-page">
 
     <!-- HERO -->
-    <header class="dale-hero">
+    <header class="dale-hero" id="dale-hero">
+      <div class="dale-candy-fx" id="dale-fx" aria-hidden="true"></div>
       {candies.map((k) => (
         <img class="dale-candy" src={`/assets/dale/dulce-${k.c}.png`} alt="" width={k.w} height={k.w}
           style={`top:${k.top};left:${k.left};width:${k.w}px;--d:${k.d};--r:${k.r};--delay:${k.delay ?? "0s"}`} />
@@ -40,17 +41,22 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
           <p class="dale-pitch">
             Cada enero nos proponemos mucho y casi nunca llegamos. Hoy rompemos la piñata de los objetivos:
             registra tus <strong>propósitos tech 2027</strong>, elige el trofeo 3D que ganarás al cumplirlos y míralos
-            cobrar vida con realidad aumentada sobre tu calendario Devu.
+            cobrar vida en el calendario interactivo que te regalamos.
           </p>
           <div class="dale-cta">
-            <button class="dale-btn dale-btn-green dale-btn-lg" data-dale-open="app">🎯 Mis objetivos</button>
-            <button class="dale-btn dale-btn-purple dale-btn-lg" data-dale-open="ar">📷 Realidad aumentada</button>
-            <button class="dale-btn dale-btn-pink dale-btn-lg" data-dale-open="tip">✍️ Agregar un tip</button>
+            <button class="dale-btn dale-btn-green dale-btn-lg" data-dale-open="app">🎯 Mis propósitos</button>
+            <button class="dale-btn dale-btn-purple dale-btn-lg" data-dale-open="ar">📷 Calendario interactivo</button>
+            <a class="dale-btn dale-btn-pink dale-btn-lg" href="#tips">💬 Tips de la comunidad</a>
           </div>
         </div>
-        <div class="dale-mascot" aria-hidden="true">
-          <img src="/assets/dale/devberto.png" alt="" width="761" height="663" />
-          <img class="dale-mascot-pinata" src="/assets/dale/pinata.png" alt="" width="400" height="400" />
+        <div class="dale-hang-col">
+          <div class="dale-pivot" id="dale-pivot">
+            <div class="dale-thread" aria-hidden="true"></div>
+            <button type="button" class="dale-pinata-btn" id="dale-pinata" aria-label="Golpear la piñata">
+              <img src="/assets/dale/pinata.png" alt="" width="400" height="400" draggable="false" />
+            </button>
+          </div>
+          <p class="dale-hang-hint" aria-hidden="true">¡Dale a la piñata!</p>
         </div>
       </div>
     </header>
@@ -65,7 +71,7 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
       <div class="dale-info-grid">
         <div class="dale-info-card"><b>Cuándo</b><span>5 de diciembre de 2026 · 12:30 – 5:30 p.m. (GMT-6)</span></div>
         <div class="dale-info-card"><b>Dónde</b><span>CECATI 170 · Orizaba, Veracruz</span></div>
-        <div class="dale-info-card"><b>Qué te llevas</b><span>Kit con aguinaldo, stickers y el calendario Devu 2027 para la realidad aumentada</span></div>
+        <div class="dale-info-card"><b>Qué te llevas</b><span>Kit con aguinaldo, stickers y el calendario Devu 2027, que cobra vida con tu cámara</span></div>
       </div>
       <div class="dale-speakers">
         <article class="dale-speaker">
@@ -95,8 +101,8 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
       <div class="dale-info-grid">
         <div class="dale-info-card"><b>1 · Escribe</b><span>Hasta 5 propósitos tech con tu motivación, una frase de ánimo, tu plan y la recompensa que te darás.</span></div>
         <div class="dale-info-card"><b>2 · Elige tu trofeo</b><span>Piñata, flor, estrella, colibrí, cangrejo, laptop, cohete o dulce, en 3D.</span></div>
-        <div class="dale-info-card"><b>3 · Cúmplelo</b><span>Cuéntanos cómo lo lograste y, si quieres, sube una foto. Cumple todos y te llevas el trofeo sorpresa: el Devuberto.</span></div>
-        <div class="dale-info-card"><b>4 · Míralo en AR</b><span>Apunta tu cámara al calendario Devu. Sin instalar nada: funciona desde el navegador.</span></div>
+        <div class="dale-info-card"><b>3 · Cúmplelo</b><span>Cuéntanos cómo lo lograste y, si quieres, sube una foto. Cumple todos y se desbloquea el Devuberto de la suerte.</span></div>
+        <div class="dale-info-card"><b>4 · Calendario interactivo</b><span>Apunta tu cámara al calendario que te regalamos en el evento y mira tus trofeos en su mes. Sin instalar nada: funciona desde el navegador.</span></div>
       </div>
     </section>
 
@@ -113,4 +119,74 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
       window.dispatchEvent(new CustomEvent('dale:open', { detail: { view: btn.dataset.daleOpen } }));
     });
   });
+</script>
+
+<script>
+  // Piñata colgando: péndulo amortiguado. Cada toque es un golpe que la balancea y suelta dulces.
+  const hero = document.getElementById('dale-hero') as HTMLElement | null;
+  const pivot = document.getElementById('dale-pivot') as HTMLElement | null;
+  const pinata = document.getElementById('dale-pinata') as HTMLButtonElement | null;
+  const fx = document.getElementById('dale-fx') as HTMLElement | null;
+  if (hero && pivot && pinata && fx) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLORS = ['amarillo', 'azul', 'morado', 'rojo', 'verde'];
+    let ang = 0.18, vel = 0, last = performance.now(), idle = 0;
+    const K = 6.8, C = 0.4; // frecuencia natural (~2.4 s) y amortiguamiento
+
+    type Candy = { el: HTMLImageElement; x: number; y: number; vx: number; vy: number; r: number; vr: number; age: number };
+    const candies: Candy[] = [];
+
+    const burst = (dir: number) => {
+      const hr = hero.getBoundingClientRect();
+      const pr = pinata.getBoundingClientRect();
+      const cx = pr.left + pr.width / 2 - hr.left;
+      const cy = pr.top + pr.height / 2 - hr.top;
+      const n = reduce ? 4 : 9 + Math.floor(Math.random() * 5);
+      for (let i = 0; i < n && candies.length < 70; i++) {
+        const el = document.createElement('img');
+        el.src = `/assets/dale/dulce-${COLORS[Math.floor(Math.random() * COLORS.length)]}.png`;
+        el.alt = ''; el.draggable = false;
+        const size = 22 + Math.random() * 18;
+        el.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;pointer-events:none;will-change:transform,opacity`;
+        fx.appendChild(el);
+        candies.push({
+          el, x: cx + (Math.random() - 0.5) * pr.width * 0.4, y: cy + (Math.random() - 0.3) * pr.height * 0.3,
+          vx: dir * (40 + Math.random() * 200) + (Math.random() - 0.5) * 160, vy: -(140 + Math.random() * 260),
+          r: Math.random() * 360, vr: (Math.random() - 0.5) * 720, age: 0,
+        });
+      }
+    };
+
+    const hit = (ev: MouseEvent) => {
+      const pr = pinata.getBoundingClientRect();
+      // si lo golpeas del lado izquierdo, se va a la derecha (y al revés); con teclado, al azar
+      const dir = ev.detail === 0 ? (Math.random() < 0.5 ? 1 : -1) : ev.clientX < pr.left + pr.width / 2 ? 1 : -1;
+      vel += dir * (reduce ? 0.9 : 1.9 + Math.random() * 0.4);
+      pinata.classList.remove('is-hit'); void pinata.offsetWidth; pinata.classList.add('is-hit');
+      burst(dir);
+    };
+    pinata.addEventListener('click', hit);
+
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      vel += (-K * Math.sin(ang) - C * vel) * dt;
+      ang += vel * dt;
+      ang = Math.max(-0.95, Math.min(0.95, ang));
+      // vaivén suave de fondo para que nunca quede quieta del todo
+      idle += dt;
+      if (!reduce && idle > 3.2 && Math.abs(ang) < 0.06 && Math.abs(vel) < 0.15) { vel += (Math.random() < 0.5 ? -1 : 1) * 0.7; idle = 0; }
+      pivot.style.transform = `rotate(${ang}rad)`;
+
+      const h = hero.clientHeight;
+      for (let i = candies.length - 1; i >= 0; i--) {
+        const c = candies[i];
+        c.age += dt; c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt;
+        c.el.style.transform = `translate(${c.x}px, ${c.y}px) rotate(${c.r}deg)`;
+        c.el.style.opacity = String(Math.max(0, Math.min(1, (2.8 - c.age) / 0.5)));
+        if (c.y > h + 60 || c.age > 2.8) { c.el.remove(); candies.splice(i, 1); }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
 </script>

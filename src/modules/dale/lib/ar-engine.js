@@ -44,14 +44,14 @@ export function layoutByMonth(completed) {
   });
 }
 // estos no giran: solo flotan suavemente arriba y abajo, de frente al espectador
-const NO_SPIN = new Set(["cangrejo", "colibri", "flor"]);
+const NO_SPIN = new Set(["cangrejo", "colibri", "flor", "devuberto"]);
 const fmtDate = (ms) => new Date(ms).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
 
 /**
  * @param {object} o
  * @param {HTMLElement} o.container
- * @param {Array<{id,title,trophy,completed}>} o.goals  propósitos del usuario (vacío = modo demo)
- * @param {boolean} o.allDone   ¿completó todos? → muestra el Devuberto
+ * @param {Array<{id,title,trophy,completed}>} o.goals  propósitos del usuario (sin ninguno cumplido = pasarela de trofeos)
+ * @param {boolean} o.allDone   ¿completó todos? → desbloquea al Devuberto de la suerte
  * @param {(info:object|null)=>void} o.onSelect  al tocar un trofeo
  * @param {(state:'loading'|'scanning'|'found'|'lost')=>void} o.onState
  */
@@ -122,24 +122,64 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
     if (info) pickables.push(m);
   };
 
-  const demo = !goals.length;
+  // Sin propósitos cumplidos (o sin sesión) → "pasarela": un trofeo a la vez al centro del calendario.
+  const showcase = !goals.some((g) => g.completed);
   const jobs = [];
-  if (demo) {
-    TROPHIES.forEach((t, i) => jobs.push(add({
-      id: t.id, pos: monthCenter(i), size: 0.17,
-      info: { title: t.label, subtitle: "Un trofeo que puedes ganar", trophy: t.id },
-    })));
-  } else {
+  if (!showcase) {
     layoutByMonth(goals.filter((g) => g.completed)).forEach(({ goal: g, pos, size }) => jobs.push(add({
       id: g.trophy, pos, size,
       info: { title: g.title, subtitle: `¡Cumplido! 🎉 ${g.completedAt ? fmtDate(g.completedAt) : ""}`.trim(), trophy: g.trophy, completed: true },
     })));
+    jobs.push(add({
+      id: "devuberto", pos: new THREE.Vector3(0.18, 0.76, 0.05), size: 0.42, ghost: !allDone,
+      info: { title: "Devuberto de la suerte", subtitle: allDone ? "¡Cumpliste todos tus propósitos!" : "Cumple todos tus propósitos para desbloquearlo", trophy: "devuberto", completed: allDone },
+    }));
   }
-  jobs.push(add({
-    id: "devuberto", pos: new THREE.Vector3(0.18, 0.75 + 0.01, 0.05), size: 0.42, ghost: !allDone && !demo, spin: 0.45,
-    info: { title: "Devuberto", subtitle: allDone ? "Trofeo sorpresa: ¡cumpliste todos tus propósitos!" : demo ? "El trofeo sorpresa: cumple todos tus propósitos" : "Completa todos tus propósitos para desbloquearlo", trophy: "devuberto", completed: allDone },
-  }));
   await Promise.all(jobs);
+
+  // --- brillitos ---
+  const sparkTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d");
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.3, "rgba(255,255,255,.55)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); // estrella de 4 puntas
+    g.moveTo(32, 2); g.lineTo(37, 27); g.lineTo(62, 32); g.lineTo(37, 37); g.lineTo(32, 62); g.lineTo(27, 37); g.lineTo(2, 32); g.lineTo(27, 27); g.closePath(); g.fill();
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  })();
+  const SPARK_COLORS = [0xffffff, 0xfff3b0, 0xffc0e8, 0xb8f0ff, 0xc6ffd9];
+  const sparks = [];
+  const burst = (center, n = 28) => {
+    for (let i = 0; i < n; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, color: SPARK_COLORS[i % SPARK_COLORS.length], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const a = Math.random() * Math.PI * 2, r = Math.random() * 0.06, speed = 0.12 + Math.random() * 0.42;
+      sp.position.set(center.x + Math.cos(a) * r, center.y + Math.sin(a) * r, center.z + (Math.random() - 0.3) * 0.08);
+      anchor.add(sp);
+      sparks.push({ sp, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed + 0.06, vz: (Math.random() - 0.2) * 0.12, life: 0.8 + Math.random() * 0.6, age: 0, size: 0.035 + Math.random() * 0.06, rot: (Math.random() - 0.5) * 6 });
+    }
+  };
+
+  // --- pasarela de trofeos ---
+  const CENTER = new THREE.Vector3(0, 0.02, 0.18);
+  const slides = [];
+  if (showcase) {
+    const order = [...TROPHIES.map((t) => ({ id: t.id, label: t.label })), { id: "devuberto", label: "Devuberto de la suerte" }];
+    const models = await Promise.all(order.map((o) => loadTrophy(o.id)));
+    order.forEach((o, i) => {
+      const m = models[i];
+      const holder = new THREE.Group();
+      holder.add(m); m.scale.setScalar(0.38);
+      holder.position.copy(CENTER); holder.scale.setScalar(0.001); holder.visible = false;
+      anchor.add(holder);
+      const info = { title: o.label, subtitle: "Este podría ser tu trofeo", trophy: o.id };
+      m.traverse((x) => { if (x.isMesh) { x.userData.info = info; x.userData.root = holder; } });
+      pickables.push(m);
+      slides.push({ holder, m, still: NO_SPIN.has(o.id) });
+    });
+  }
+  const car = { i: 0, t0: -1, phase: "in" };
+  const SHOW_IN = 0.7, SHOW_HOLD = 2.4, SHOW_OUT = 0.4;
 
   // --- tracking ---
   const { Controller } = await nativeImport(MINDAR_URL);
@@ -208,8 +248,10 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
 
   // --- animación ---
   const ease = (t) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); // easeOutBack
+  let lastT = performance.now() / 1000;
   renderer.setAnimationLoop(() => {
     const t = performance.now() / 1000;
+    const dt = Math.min(0.05, t - lastT); lastT = t;
     for (const f of floaters) {
       const k = f.born < 0 ? 0 : Math.min(1, Math.max(0, (t - f.born) / 0.7));
       f.obj.scale.setScalar(Math.max(0.001, ease(k)));
@@ -218,6 +260,48 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
       f.obj.position.set(f.base.x, f.base.y + (f.still ? bob * 0.016 : 0), f.base.z + (f.still ? 0 : bob * 0.012) + 0.015);
       f.inner.rotation.y = f.still ? 0 : t * f.spin + f.phase;
       animateTrophy(f.inner, t);
+    }
+
+    // pasarela: entra con brillitos, se queda, sale con brillitos y aparece el siguiente
+    if (slides.length) {
+      if (!anchor.visible) {
+        if (car.t0 >= 0) { car.t0 = -1; slides.forEach((s) => { s.holder.visible = false; s.holder.scale.setScalar(0.001); }); }
+      } else {
+        const s = slides[car.i];
+        if (car.t0 < 0) { car.t0 = t; car.phase = "in"; s.holder.visible = true; burst(CENTER, 30); }
+        const el = t - car.t0;
+        if (car.phase === "in") {
+          s.holder.scale.setScalar(Math.max(0.001, ease(Math.min(1, el / SHOW_IN))));
+          if (el >= SHOW_IN) { car.phase = "hold"; car.t0 = t; }
+        } else if (car.phase === "hold") {
+          s.holder.scale.setScalar(1);
+          if (el >= SHOW_HOLD) { car.phase = "out"; car.t0 = t; burst(CENTER, 22); }
+        } else {
+          const k = Math.min(1, el / SHOW_OUT);
+          s.holder.scale.setScalar(Math.max(0.001, 1 - k * k));
+          if (el >= SHOW_OUT) {
+            s.holder.visible = false; s.holder.scale.setScalar(0.001);
+            car.i = (car.i + 1) % slides.length; car.phase = "in"; car.t0 = t;
+            slides[car.i].holder.visible = true; burst(CENTER, 30);
+          }
+        }
+        const cur = slides[car.i];
+        const bob = Math.sin(t * 1.6);
+        cur.holder.position.set(CENTER.x, CENTER.y + (cur.still ? bob * 0.02 : 0), CENTER.z + (cur.still ? 0 : bob * 0.012));
+        cur.m.rotation.y = cur.still ? 0 : t * 0.9;
+        animateTrophy(cur.m, t);
+      }
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i]; p.age += dt;
+      const k = p.age / p.life;
+      if (k >= 1) { anchor.remove(p.sp); p.sp.material.dispose(); sparks.splice(i, 1); continue; }
+      p.sp.position.x += p.vx * dt; p.sp.position.y += p.vy * dt; p.sp.position.z += p.vz * dt;
+      p.vy -= 0.12 * dt;
+      p.sp.material.opacity = 1 - k * k;
+      p.sp.material.rotation += p.rot * dt;
+      p.sp.scale.setScalar(p.size * (0.6 + 0.8 * Math.sin(Math.min(1, k * 1.2) * Math.PI)));
     }
     renderer.render(scene, camera);
   });
@@ -228,7 +312,7 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
     const r = renderer.domElement.getBoundingClientRect();
     const p = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(p, camera);
-    const hit = ray.intersectObjects(pickables, true)[0];
+    const hit = ray.intersectObjects(pickables, true).find((h) => h.object.userData.root?.visible && h.object.userData.root.scale.x > 0.3);
     onSelect?.(hit ? hit.object.userData.info : null);
   };
   renderer.domElement.addEventListener("pointerup", onTap);

@@ -29,7 +29,7 @@ export default function Wall({ refreshKey, onJoin }) {
         <ul className="dale-wall-grid">
           {users.map((u) => (
             <li key={u.sub} className={`dale-person ${u.allDone ? "is-champ" : ""}`}>
-              {u.allDone && <span className="dale-crown" title="Cumplió todos sus propósitos">👑 Devuberto</span>}
+              {u.allDone && <span className="dale-crown" title="Cumplió todos sus propósitos">👑 Devuberto de la suerte</span>}
               <h3 className="Fredoka">{u.name}</h3>
               <p className="dale-meta">{u.done} de {u.total} propósitos cumplidos</p>
               <div className="dale-badges">
