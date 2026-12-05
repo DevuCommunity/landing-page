@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Compilar target AR</title>
+<body style="font:16px sans-serif;background:#011126;color:#fff;padding:2rem">
+<h1>Compilando calendario-2027.jpg → .mind</h1><pre id="log"></pre>
+<script type="module">
+import { Compiler } from '/public/assets/ar/vendor/mindar-image.prod.js';
+const log = (m) => { document.getElementById('log').textContent += m + '\n'; };
+try {
+  const img = new Image(); img.src = '/public/assets/ar/calendario-2027.jpg'; await img.decode();
+  log(`imagen ${img.width}x${img.height}`);
+  const c = new Compiler();
+  await c.compileImageTargets([img], (p) => { document.title = `p=${p.toFixed(0)}`; });
+  const buf = await c.exportData();
+  log(`mind: ${buf.byteLength} bytes`);
+  const r = await fetch('/save', { method: 'POST', body: buf });
+  log('guardado: ' + (await r.text()));
+  document.title = 'DONE';
+} catch (e) { log('ERROR ' + e.stack); document.title = 'ERROR'; }
+</script>
