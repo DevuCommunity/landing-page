@@ -52,6 +52,9 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
   video.srcObject = stream;
   await new Promise((res) => video.addEventListener("loadedmetadata", res, { once: true }));
   await video.play().catch(() => {});
+  // iOS Safari a veces reporta 0x0 hasta que el video realmente corre: esperamos a tener dimensiones
+  for (let i = 0; i < 40 && !(video.videoWidth > 0 && video.videoHeight > 0); i++) await new Promise((r) => setTimeout(r, 100));
+  if (!(video.videoWidth > 0)) { stream.getTracks().forEach((t) => t.stop()); video.remove(); throw new Error("La cámara no entregó imagen. Cierra otras apps que la usen e inténtalo otra vez."); }
 
   // --- three ---
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -145,6 +148,18 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
     },
   });
 
+  // --- diagnóstico (se muestra con #ar-debug) ---
+  const stats = { video: `${video.videoWidth}x${video.videoHeight}`, frames: 0, points: 0, matched: 0, lastMs: 0, error: "" };
+  const detectMoving = controller.cropDetector.detectMoving.bind(controller.cropDetector);
+  controller.cropDetector.detectMoving = (t) => { const r = detectMoving(t); stats.frames++; stats.points = r.featurePoints.length; return r; };
+  const detectAndMatch = controller._detectAndMatch.bind(controller);
+  controller._detectAndMatch = async (...a) => {
+    const t0 = performance.now(); const r = await detectAndMatch(...a);
+    stats.lastMs = Math.round(performance.now() - t0); if (r.targetIndex !== -1) stats.matched++; return r;
+  };
+  const onRej = (e) => { stats.error = String(e.reason?.message || e.reason || "error").slice(0, 120); };
+  window.addEventListener("unhandledrejection", onRej);
+
   const resize = () => {
     const w = container.clientWidth, h = container.clientHeight;
     const vr = video.videoWidth / video.videoHeight, cr = w / h;
@@ -202,7 +217,9 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
   renderer.domElement.addEventListener("pointerup", onTap);
 
   return {
+    stats,
     stop() {
+      window.removeEventListener("unhandledrejection", onRej);
       renderer.setAnimationLoop(null);
       renderer.domElement.removeEventListener("pointerup", onTap);
       ro.disconnect();

@@ -203,3 +203,5 @@
 @media (prefers-reduced-motion: reduce) {
   .dale-page *, .dale-modal, .dale-modal-backdrop, .dale-confetti img { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
 }
+
+.dale-ar-debug { position: absolute; left: .6rem; top: max(4.2rem, env(safe-area-inset-top)); z-index: 6; margin: 0; max-width: 90vw; background: rgba(0,0,0,.75); color: #9dffb8; font: 12px/1.35 ui-monospace, monospace; padding: .5rem .7rem; border-radius: .6rem; pointer-events: none; white-space: pre-wrap; }

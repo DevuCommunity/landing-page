@@ -6,13 +6,15 @@ export default function ARView({ goals, allDone, onClose }) {
   const [state, setState] = useState("loading");
   const [error, setError] = useState("");
   const [info, setInfo] = useState(null);
+  const [dbg, setDbg] = useState(null);
+  const debug = typeof location !== "undefined" && /debug/.test(location.hash + location.search);
 
   useEffect(() => {
-    let session; let cancelled = false;
+    let session; let timer; let cancelled = false;
     startAR({ container: box.current, goals, allDone, onSelect: setInfo, onState: (s) => !cancelled && setState(s) })
-      .then((s) => { if (cancelled) s.stop(); else session = s; })
+      .then((s) => { if (cancelled) s.stop(); else { session = s; if (debug) timer = setInterval(() => setDbg({ ...s.stats }), 500); } })
       .catch((e) => { if (!cancelled) setError(e.message || "No pudimos iniciar la realidad aumentada"); });
-    return () => { cancelled = true; session?.stop(); };
+    return () => { cancelled = true; clearInterval(timer); session?.stop(); };
   }, []);
 
   return (
@@ -40,6 +42,14 @@ export default function ARView({ goals, allDone, onClose }) {
         <button className="dale-ar-info" onClick={() => setInfo(null)}>
           <strong>{info.title}</strong><span>{info.subtitle}</span>
         </button>
+      )}
+      {debug && (
+        <pre className="dale-ar-debug">{`estado: ${state}${error ? ` · ${error}` : ""}
+video: ${dbg?.video ?? "-"}
+ciclos: ${dbg?.frames ?? 0} · ms/ciclo: ${dbg?.lastMs ?? 0}
+puntos detectados (último): ${dbg?.points ?? 0}
+emparejados: ${dbg?.matched ?? 0}
+err: ${dbg?.error || "-"}`}</pre>
       )}
       {state === "found" && !info && <div className="dale-ar-hint">Toca un trofeo para ver su historia ✨</div>}
     </div>

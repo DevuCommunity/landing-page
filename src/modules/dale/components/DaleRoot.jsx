@@ -36,7 +36,7 @@ export default function DaleRoot() {
     const fromHash = () => {
       const h = location.hash;
       if (h === "#mis-objetivos") setPanel("app");
-      if (h === "#ar") setPanel("ar");
+      if (h.startsWith("#ar")) setPanel("ar");
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -44,7 +44,7 @@ export default function DaleRoot() {
   }, []);
 
   const flash = (m) => { setToast(m); setTimeout(() => setToast(""), 3500); };
-  const closePanel = () => { setPanel(null); if (location.hash === "#mis-objetivos" || location.hash === "#ar") history.replaceState(null, "", location.pathname); };
+  const closePanel = () => { setPanel(null); if (location.hash === "#mis-objetivos" || location.hash.startsWith("#ar")) history.replaceState(null, "", location.pathname); };
   const loggedOut = useCallback(() => { setSession(null); setMe(null); setPanel(null); }, []);
   const onAuth = (s) => { setSession(s); loadMe(); };
   const goals = me?.goals || [];
