@@ -141,9 +141,14 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const COLORS = ['amarillo', 'azul', 'morado', 'rojo', 'verde'];
     const LOOP_X = 0.62, LOOP_Y = 0.17;   // argolla de la piñata dentro de su imagen
-    const SUB = 3, dt = 1 / 60 / SUB;
+    // solo en desarrollo: sessionStorage.daleSlow = 0.15 reproduce todo en cámara lenta (para revisar la intro)
+    const TS = import.meta.env.DEV ? Number(sessionStorage.getItem('daleSlow')) || 1 : 1;
+    const SUB = 3, dt = (1 / 60 / SUB) * TS;
     const G = 1150;                       // gravedad (px/s²)
-    const K = 600, C = 8, AIR = 0.35;     // resorte del hilo (rígido), su amortiguación y resistencia del aire
+    const K_REST = 600, C_REST = 8, AIR = 0.35; // resorte del hilo (rígido), su amortiguación y resistencia del aire
+    const K_INTRO = 500, C_INTRO = 5;     // durante la caída inicial el hilo es un poco más elástico, para que rebote
+    const INTRO_SECONDS = 2.4;
+    let K = K_REST, C = C_REST, introT = -1; // introT < 0: sin intro en curso
     const MAX_STRETCH = 1.1, CONE = 60;   // cuánto se puede estirar (×L) y ángulo máximo al arrastrar (grados)
     const N = 14, ITER = 8, ROPE_STIFF = 0.5; // nodos del hilo visible
 
@@ -198,8 +203,28 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
       for (let i = 0; i < 600; i++) { stepBob(); stepRope(); } // arranca ya asentada
       tilt = 0;
     };
+
+    // Caída inicial: "nos la sueltan" desde arriba con el hilo flojo; cae, el hilo se tensa, rebota un poco
+    // por la elasticidad y se queda balanceándose de lado como un péndulo.
+    const startIntro = () => {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      bob = { x: side * 0.14 * L, y: 0.5 * L, vx: side * 60, vy: 0 };
+      rope = Array.from({ length: N + 1 }, (_, i) => {
+        const t = i / N, x = bob.x * t, y = bob.y * t; // al inicio el hilo va recogido entre el ancla y la piñata
+        return { x, y, px: x, py: y };
+      });
+      K = K_INTRO; C = C_INTRO; introT = 0; idle = 0;
+    };
+    const endIntro = () => { K = K_REST; C = C_REST; introT = -1; };
+
     init();
-    new ResizeObserver(init).observe(col);
+    if (!reduce) startIntro();
+    // al redimensionar se reinicia ya asentada (sin repetir la intro); ignoramos la llamada inicial del observer
+    let lastW = col.clientWidth, lastH = col.clientHeight;
+    new ResizeObserver(() => {
+      if (col.clientWidth === lastW && col.clientHeight === lastH) return;
+      lastW = col.clientWidth; lastH = col.clientHeight; endIntro(); init();
+    }).observe(col);
 
     // ---- dulces ----
     type Candy = { el: HTMLImageElement; x: number; y: number; vx: number; vy: number; r: number; vr: number; age: number };
@@ -235,7 +260,7 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
 
     pinata.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
-      idle = 0;
+      idle = 0; if (introT >= 0) endIntro();
       dragging = true; pointerId = e.pointerId; pinata.setPointerCapture(e.pointerId); pinata.classList.add('is-drag');
       const l = local(e);
       grab = { x: l.x - bob.x, y: l.y - bob.y };
@@ -287,7 +312,11 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
 
       // la piñata cuelga siguiendo el último tramo del hilo (con un poco de inercia al girar)
       const e = rope[N], f = rope[N - 2];
-      tilt += (-Math.atan2(e.x - f.x, e.y - f.y) - tilt) * 0.22;
+      // con el hilo tenso la piñata cuelga siguiendo su último tramo; con el hilo flojo (durante la caída) se
+      // mantiene casi derecha, porque la punta de un hilo flojo apunta en cualquier dirección
+      const taut = Math.max(0, Math.min(1, (Math.hypot(bob.x, bob.y) - 0.92 * L) / (0.08 * L)));
+      const slack = Math.max(-0.3, Math.min(0.3, -bob.vx / 900));
+      tilt += (taut * -Math.atan2(e.x - f.x, e.y - f.y) + (1 - taut) * slack - tilt) * 0.22;
       pinata.style.transform = `translate(${(cx + e.x - LOOP_X * size).toFixed(1)}px, ${(e.y - LOOP_Y * size).toFixed(1)}px) rotate(${tilt.toFixed(4)}rad)`;
     };
 
@@ -295,6 +324,7 @@ const description = "Evento de Devu Community en Orizaba para alcanzar los objet
     const frame = (now: number) => {
       const el = Math.min(0.05, (now - last) / 1000); last = now;
       for (let i = 0; i < SUB; i++) { stepBob(); stepRope(); }
+      if (introT >= 0) { introT += el * TS; if (introT > INTRO_SECONDS) endIntro(); }
       // si nadie la toca en más de 5 s, se balancea un poquito (y lo repite cada 5 s mientras siga sola)
       idle += el;
       if (!reduce && !dragging && idle > 5 && Math.hypot(bob.vx, bob.vy) < 8 && Math.abs(bob.x) < 6) { kick((Math.random() < 0.5 ? -1 : 1) * 0.22 * Math.sqrt(G * L)); idle = 0; }
