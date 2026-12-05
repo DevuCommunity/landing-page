@@ -56,6 +56,10 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
   for (let i = 0; i < 40 && !(video.videoWidth > 0 && video.videoHeight > 0); i++) await new Promise((r) => setTimeout(r, 100));
   if (!(video.videoWidth > 0)) { stream.getTracks().forEach((t) => t.stop()); video.remove(); throw new Error("La cámara no entregó imagen. Cierra otras apps que la usen e inténtalo otra vez."); }
 
+  // MindAR lee `video.width/height` (atributos) para dibujar el cuadro: sin ellos es 0x0 y el tracker ve negro
+  video.setAttribute("width", String(video.videoWidth));
+  video.setAttribute("height", String(video.videoHeight));
+
   // --- three ---
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -94,12 +98,12 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
   const jobs = [];
   if (demo) {
     TROPHIES.forEach((t, i) => jobs.push(add({
-      id: t.id, pos: monthCenter(i), size: 0.2,
+      id: t.id, pos: monthCenter(i), size: 0.17,
       info: { title: t.label, subtitle: "Un trofeo que puedes ganar", trophy: t.id },
     })));
   } else {
     goals.forEach((g, i) => jobs.push(add({
-      id: g.trophy, pos: monthCenter(i), size: 0.2, ghost: !g.completed,
+      id: g.trophy, pos: monthCenter(i), size: 0.17, ghost: !g.completed,
       info: { title: g.title, subtitle: g.completed ? "¡Propósito cumplido! 🎉" : "En camino… ¡tú puedes!", trophy: g.trophy, completed: g.completed },
     })));
   }
@@ -165,6 +169,7 @@ export async function startAR({ container, goals, allDone, onSelect, onState }) 
     const vr = video.videoWidth / video.videoHeight, cr = w / h;
     let vw, vh;
     if (vr > cr) { vh = h; vw = vh * vr; } else { vw = w; vh = vw / vr; }
+    video.setAttribute("width", String(video.videoWidth)); video.setAttribute("height", String(video.videoHeight));
     video.style.width = vw + "px"; video.style.height = vh + "px";
     video.style.top = -(vh - h) / 2 + "px"; video.style.left = -(vw - w) / 2 + "px";
     const proj = controller.getProjectionMatrix();
